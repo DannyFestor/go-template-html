@@ -28,11 +28,11 @@ type profileUpdater interface {
 
 type Profile struct {
 	responder *web.Responder
-	update    profileUpdater
+	updater   profileUpdater
 }
 
-func NewProfile(responder *web.Responder, update profileUpdater) *Profile {
-	return &Profile{responder: responder, update: update}
+func NewProfile(responder *web.Responder, updater profileUpdater) *Profile {
+	return &Profile{responder: responder, updater: updater}
 }
 
 func (h *Profile) Show(w http.ResponseWriter, r *http.Request) error {
@@ -58,7 +58,7 @@ func (h *Profile) Update(w http.ResponseWriter, r *http.Request) error {
 }
 
 func (h *Profile) save(w http.ResponseWriter, r *http.Request, profile request.Profile) error {
-	updated, err := h.update.Run(r.Context(), auth.UpdateProfileIn{
+	updated, err := h.updater.Run(r.Context(), auth.UpdateProfileIn{
 		User:  signedInUser(r),
 		Name:  profile.Name,
 		Email: profile.Email,

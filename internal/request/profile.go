@@ -18,7 +18,7 @@ func ParseProfile(form url.Values) Profile {
 func (p Profile) Validate() validate.Errors {
 	errors := validate.Errors{}
 
-	errors.Check(validate.NotBlank(p.Name), FieldName, "Enter your name.")
+	checkName(errors, p.Name)
 	checkEmail(errors, p.Email)
 
 	return errors

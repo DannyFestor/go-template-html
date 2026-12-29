@@ -8,6 +8,10 @@ import (
 
 const minPasswordRunes = 8
 
+func checkName(errors validate.Errors, name string) {
+	errors.Check(validate.NotBlank(name), FieldName, "Enter your name.")
+}
+
 func checkEmail(errors validate.Errors, email string) {
 	errors.Check(validate.NotBlank(email), FieldEmail, enterYourEmail)
 	errors.Check(validate.EmailAddress(email), FieldEmail, "Enter a valid email address.")

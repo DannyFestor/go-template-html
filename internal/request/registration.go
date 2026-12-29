@@ -25,7 +25,7 @@ func ParseRegistration(form url.Values) Registration {
 func (r Registration) Validate() validate.Errors {
 	errors := validate.Errors{}
 
-	errors.Check(validate.NotBlank(r.Name), FieldName, "Enter your name.")
+	checkName(errors, r.Name)
 	checkEmail(errors, r.Email)
 	checkNewPassword(errors, r.Password, r.PasswordConfirmation)
 
