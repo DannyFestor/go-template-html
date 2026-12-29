@@ -4,6 +4,7 @@ type Purpose string
 
 const (
 	PurposeTOTPSecret         Purpose = "totp-secret"
+	PurposeTOTPSetup          Purpose = "totp-setup"
 	PurposeRecoveryCode       Purpose = "recovery-code"
 	PurposeRecoveryCodeDigest Purpose = "recovery-code-digest"
 	PurposeSignedURL          Purpose = "signed-url"
@@ -14,6 +15,7 @@ const (
 func Purposes() []Purpose {
 	return []Purpose{
 		PurposeTOTPSecret,
+		PurposeTOTPSetup,
 		PurposeRecoveryCode,
 		PurposeRecoveryCodeDigest,
 		PurposeSignedURL,

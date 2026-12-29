@@ -27,6 +27,8 @@ type WebApp struct {
 	Jobs                        *postgres.JobQueue
 	Users                       *postgres.UserStore
 	RememberTokens              *postgres.RememberTokenStore
+	TwoFactorSecrets            *postgres.TwoFactorSecretStore
+	RecoveryCodes               *postgres.RecoveryCodeStore
 	Passwords                   *argon2id.Hasher
 	Responder                   *web.Responder
 	RequirePasswordConfirmation func(http.Handler) http.Handler
@@ -86,6 +88,8 @@ func NewWebApp(ctx context.Context, config Config, logger *slog.Logger) (*WebApp
 		Jobs:                        nil,
 		Users:                       nil,
 		RememberTokens:              nil,
+		TwoFactorSecrets:            nil,
+		RecoveryCodes:               nil,
 		Passwords:                   passwords,
 		Responder:                   nil,
 		RequirePasswordConfirmation: nil,
@@ -147,6 +151,16 @@ func (a *WebApp) connect(ctx context.Context, config Config) error {
 	a.Users = newUserStore(pool)
 	a.RememberTokens = newRememberTokenStore(pool)
 
+	a.TwoFactorSecrets, err = newTwoFactorSecretStore(pool, config.App.Key)
+	if err != nil {
+		return err
+	}
+
+	a.RecoveryCodes, err = newRecoveryCodeStore(pool, config.App.Key)
+	if err != nil {
+		return err
+	}
+
 	client, err := valkey.Open(valkeyConfig(config.Valkey))
 	if err != nil {
 		return fmt.Errorf("connect to valkey: %w", err)
@@ -172,6 +186,11 @@ func (a *WebApp) route(ctx context.Context, config Config, logger *slog.Logger, 
 		return err
 	}
 
+	twoFactor, err := a.newTwoFactorRoutes(config)
+	if err != nil {
+		return err
+	}
+
 	a.RequirePasswordConfirmation = auth.requirePasswordConfirmation
 	a.startRealtime(ctx, config, logger, auth.authenticator)
 	a.Mux = newWebMux(webRoutes{
@@ -180,9 +199,14 @@ func (a *WebApp) route(ctx context.Context, config Config, logger *slog.Logger, 
 		readiness:  a.newReadiness(config),
 		auth:       auth,
 		appearance: settingshandler.NewAppearance(a.Responder, themes),
+		twoFactor:  twoFactor,
 		realtime:   a.realtime.socket,
 	})
 
+	return a.wrapInMiddleware(config, logger)
+}
+
+func (a *WebApp) wrapInMiddleware(config Config, logger *slog.Logger) error {
 	chain, err := webMiddleware(webMiddlewareDeps{
 		config:    config,
 		logger:    logger,

@@ -21,6 +21,7 @@ type webRoutes struct {
 	readiness  *healthhandler.Readiness
 	auth       authRoutes
 	appearance *settingshandler.Appearance
+	twoFactor  twoFactorRoutes
 	realtime   *realtimehandler.Socket[*websocket.Conn]
 }
 
@@ -58,8 +59,21 @@ func newWebMux(routes webRoutes) *http.ServeMux {
 		routes.auth.requireSignedLink(responder.Handle(routes.auth.verifyEmail.Serve)))
 	mux.Handle("GET "+route.Dashboard,
 		routes.auth.requireVerified(responder.Handle(dashboardhandler.NewShow(responder).Serve)))
-	mux.Handle("GET "+route.SettingsAppearance, routes.auth.requireUser(responder.Handle(routes.appearance.Show)))
-	mux.Handle("POST "+route.SettingsAppearance, routes.auth.requireUser(responder.Handle(routes.appearance.Update)))
+	mountSettings(mux, routes)
 
 	return mux
+}
+
+func mountSettings(mux *http.ServeMux, routes webRoutes) {
+	responder := routes.responder
+	confirmed := routes.auth.requirePasswordConfirmation
+
+	mux.Handle("GET "+route.SettingsAppearance, routes.auth.requireUser(responder.Handle(routes.appearance.Show)))
+	mux.Handle("POST "+route.SettingsAppearance, routes.auth.requireUser(responder.Handle(routes.appearance.Update)))
+	mux.Handle("GET "+route.SettingsTwoFactor, confirmed(responder.Handle(routes.twoFactor.settings.Show)))
+	mux.Handle("POST "+route.SettingsTwoFactorEnable, confirmed(responder.Handle(routes.twoFactor.setup.Enable)))
+	mux.Handle("POST "+route.SettingsTwoFactorConfirm, confirmed(responder.Handle(routes.twoFactor.setup.Confirm)))
+	mux.Handle("POST "+route.SettingsTwoFactorDisable, confirmed(responder.Handle(routes.twoFactor.settings.Disable)))
+	mux.Handle("POST "+route.SettingsTwoFactorRecoveryCodes,
+		confirmed(responder.Handle(routes.twoFactor.settings.RegenerateRecoveryCodes)))
 }

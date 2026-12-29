@@ -82,7 +82,7 @@ func TestUsingAStepOfOneUserLeavesItFreeForAnother(t *testing.T) {
 
 	fixture := newTwoFactorFixture(t)
 	other := createUser(t, fixture.pool)
-	require.NoError(t, fixture.store.Save(t.Context(), other, totp.NewSecret()))
+	require.NoError(t, fixture.store.Save(t.Context(), other, totp.Provisioner{}.NewSecret()))
 
 	require.True(t, useStep(t, fixture.store, fixture.user, anyStep))
 
@@ -127,7 +127,7 @@ func TestSavingAgainReplacesTheSecretAndForgetsItsUsedSteps(t *testing.T) {
 	t.Parallel()
 
 	fixture := newTwoFactorFixture(t)
-	replacement := totp.NewSecret()
+	replacement := totp.Provisioner{}.NewSecret()
 
 	require.True(t, useStep(t, fixture.store, fixture.user, anyStep))
 
@@ -161,7 +161,7 @@ func newTwoFactorFixture(t *testing.T) *twoFactorFixture {
 		pool:          pool,
 		store:         postgres.NewTwoFactorSecretStore(pool, newEncrypter(t, encryptionKeyFill)),
 		user:          createUser(t, pool),
-		secret:        totp.NewSecret(),
+		secret:        totp.Provisioner{}.NewSecret(),
 		clock:         clock,
 		authenticator: totp.NewAuthenticator(clock),
 	}

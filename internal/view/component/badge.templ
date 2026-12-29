@@ -1,0 +1,25 @@
+package component
+
+type BadgeTone int
+
+const (
+	BadgeNeutral BadgeTone = iota
+	BadgeSuccess
+)
+
+func badgeClass(tone BadgeTone) string {
+	const base = "inline-flex w-fit items-center rounded-full px-2.5 py-0.5 text-xs font-medium "
+
+	switch tone {
+	case BadgeSuccess:
+		return base + "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-200"
+	case BadgeNeutral:
+		return base + "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+	}
+
+	return base
+}
+
+templ Badge(label string, tone BadgeTone) {
+	<span class={ badgeClass(tone) }>{ label }</span>
+}

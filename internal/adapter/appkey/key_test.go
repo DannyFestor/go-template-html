@@ -60,7 +60,7 @@ func TestSubkeysDifferPerPurpose(t *testing.T) {
 		seen[string(subkey)] = purpose
 	}
 
-	assert.Len(t, seen, 5)
+	assert.Len(t, seen, 6)
 }
 
 func TestASubkeyIsStableForItsKeyAndPurpose(t *testing.T) {

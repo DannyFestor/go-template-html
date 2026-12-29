@@ -160,6 +160,12 @@ One section per pinned item: where it is pinned, how to bump it and what to run 
 - **Bump**: `go get golang.org/x/crypto@<version>`.
 - **Afterwards**: read the `argon2` package's history for changed encodings or a new Argon2 version, then run `make test-go`. Hashes already stored must still verify: `TestAHashFromTheReferenceImplementationVerifiesUnderItsOwnParameters` checks one made by the reference implementation.
 
+## boombuler/barcode
+
+- **Pinned in**: `github.com/boombuler/barcode` in `go.mod` and `go.sum`. Only `internal/adapter/qrcode` imports it, to draw the two-factor authentication setup QR code ([ADR-0008](adr/0008-stdlib-built-security-primitives-on-hkdf-derived-keys.md)).
+- **Bump**: `go get github.com/boombuler/barcode@<version>`. A new major version also changes the module path, in the imports, `.go-arch-lint.yml` and `.golangci.yml`.
+- **Afterwards**: read the changelog for changes to `qr.Encode` and `barcode.Scale`, then run `make test-go`. The adapter's tests check the PNG's shape, not that a phone scans it, so scan the code on `/settings/two-factor` once with an authenticator app.
+
 ## gofakeit
 
 - **Pinned in**: `github.com/brianvoe/gofakeit/v7` in `go.mod` and `go.sum`. Only `internal/factory` imports it.

@@ -14,7 +14,7 @@ func TestNewSetHoldsEightDistinctCodesInTwoGroupsOfTen(t *testing.T) {
 
 	distinct := map[domain.RecoveryCode]bool{}
 
-	for _, code := range recoverycode.NewSet() {
+	for _, code := range (recoverycode.Generator{}).NewSet() {
 		assert.Regexp(t, `^[A-Z2-7]{10}-[A-Z2-7]{10}$`, string(code))
 
 		distinct[code] = true
@@ -26,7 +26,8 @@ func TestNewSetHoldsEightDistinctCodesInTwoGroupsOfTen(t *testing.T) {
 func TestNewSetNeverRepeatsASet(t *testing.T) {
 	t.Parallel()
 
-	first, second := recoverycode.NewSet(), recoverycode.NewSet()
+	generator := recoverycode.Generator{}
+	first, second := generator.NewSet(), generator.NewSet()
 
 	assert.NotEqual(t, first, second)
 }

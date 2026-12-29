@@ -81,8 +81,8 @@ func TestDeletingAUserDeletesItsTwoFactorSecretAndRecoveryCodes(t *testing.T) {
 	user := createUser(t, pool)
 	secrets := postgres.NewTwoFactorSecretStore(pool, newEncrypter(t, encryptionKeyFill))
 	codes := newRecoveryCodeStore(t, pool)
-	require.NoError(t, secrets.Save(t.Context(), user, totp.NewSecret()))
-	require.NoError(t, codes.Add(t.Context(), user, recoverycode.NewSet()))
+	require.NoError(t, secrets.Save(t.Context(), user, totp.Provisioner{}.NewSecret()))
+	require.NoError(t, codes.Add(t.Context(), user, recoverycode.Generator{}.NewSet()))
 
 	deleteUser(t, pool, user)
 

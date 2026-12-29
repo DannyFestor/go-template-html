@@ -11,7 +11,8 @@ import (
 func TestNewSecretHas160RandomBits(t *testing.T) {
 	t.Parallel()
 
-	first, second := totp.NewSecret(), totp.NewSecret()
+	provisioner := totp.Provisioner{}
+	first, second := provisioner.NewSecret(), provisioner.NewSecret()
 
 	assert.Len(t, first, 20)
 	assert.NotEqual(t, first, second)
@@ -20,11 +21,17 @@ func TestNewSecretHas160RandomBits(t *testing.T) {
 func TestURIEncodesTheSecretInBase32ForAuthenticatorApps(t *testing.T) {
 	t.Parallel()
 
-	uri := totp.URI("Acme Shop & Co", "alice@example.com", seed())
+	uri := totp.Provisioner{}.URI("Acme Shop & Co", "alice@example.com", seed())
 
 	assert.Equal(t,
 		"otpauth://totp/Acme%20Shop%20&%20Co:alice@example.com"+
 			"?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=Acme%20Shop%20%26%20Co",
 		uri,
 	)
+}
+
+func TestSetupKeyIsTheUnpaddedBase32SecretToTypeIntoAnAuthenticatorApp(t *testing.T) {
+	t.Parallel()
+
+	assert.Equal(t, "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ", totp.Provisioner{}.SetupKey(seed()))
 }

@@ -33,6 +33,23 @@ func TestEmailAddress(t *testing.T) {
 	}
 }
 
+func TestDigitsAcceptsExactlyTheGivenCountOfAsciiDigits(t *testing.T) {
+	t.Parallel()
+
+	for value, valid := range map[string]bool{
+		"123456":  true,
+		"000000":  true,
+		"12345":   false,
+		"1234567": false,
+		"12345a":  false,
+		"12 456":  false,
+		"１２３４５６":  false,
+		"":        false,
+	} {
+		assert.Equal(t, valid, validate.Digits(value, 6), value)
+	}
+}
+
 func TestMinRunesCountsCharactersNotBytes(t *testing.T) {
 	t.Parallel()
 

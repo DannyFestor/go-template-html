@@ -6,14 +6,13 @@ import (
 	"github.com/DannyFestor/go-template-html/internal/domain"
 )
 
-const (
-	setSize    = 8
-	groupChars = 10
-)
+const groupChars = 10
 
-func NewSet() []domain.RecoveryCode {
-	codes := make([]domain.RecoveryCode, 0, setSize)
-	for range setSize {
+type Generator struct{}
+
+func (Generator) NewSet() []domain.RecoveryCode {
+	codes := make([]domain.RecoveryCode, 0, domain.RecoveryCodeSetSize)
+	for range domain.RecoveryCodeSetSize {
 		codes = append(codes, newCode())
 	}
 
