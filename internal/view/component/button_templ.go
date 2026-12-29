@@ -8,10 +8,34 @@ package component
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
+type ButtonKind int
+
+const (
+	ButtonPrimary ButtonKind = iota
+	ButtonGhost
+	ButtonDanger
+)
+
 type ButtonProps struct {
 	Label     string
+	Kind      ButtonKind
 	Type      string
 	FullWidth bool
+}
+
+const buttonBaseClass = "rounded-md px-4 py-2 text-sm font-medium"
+
+func ButtonClass(kind ButtonKind) string {
+	switch kind {
+	case ButtonGhost:
+		return buttonBaseClass + " border border-zinc-300 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+	case ButtonDanger:
+		return buttonBaseClass + " bg-red-600 text-white hover:bg-red-700"
+	case ButtonPrimary:
+		return buttonBaseClass + " bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+	}
+
+	return buttonBaseClass
 }
 
 func Button(b ButtonProps) templ.Component {
@@ -35,7 +59,7 @@ func Button(b ButtonProps) templ.Component {
 			templ_7745c5c3_Var1 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		var templ_7745c5c3_Var2 = []any{"rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200", templ.KV("w-full", b.FullWidth)}
+		var templ_7745c5c3_Var2 = []any{ButtonClass(b.Kind), templ.KV("w-full", b.FullWidth)}
 		templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_Buffer, templ_7745c5c3_Var2...)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
@@ -47,7 +71,7 @@ func Button(b ButtonProps) templ.Component {
 		var templ_7745c5c3_Var3 string
 		templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.ResolveAttributeValue(b.Type)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/view/component/button.templ`, Line: 11, Col: 15}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/view/component/button.templ`, Line: 34, Col: 22}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var3)
 		if templ_7745c5c3_Err != nil {
@@ -73,7 +97,7 @@ func Button(b ButtonProps) templ.Component {
 		var templ_7745c5c3_Var5 string
 		templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(b.Label)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/view/component/button.templ`, Line: 14, Col: 11}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/view/component/button.templ`, Line: 35, Col: 11}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 		if templ_7745c5c3_Err != nil {

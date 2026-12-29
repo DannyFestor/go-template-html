@@ -40,7 +40,7 @@ templ Page(appName string, form Form) {
 				Autocomplete: "new-password",
 				Error:        form.Errors["password_confirmation"],
 			})
-			@component.Button(component.ButtonProps{Label: "Reset password", Type: "submit", FullWidth: true})
+			@component.Button(component.ButtonProps{Label: "Reset password", Kind: component.ButtonPrimary, Type: "submit", FullWidth: true})
 		</form>
 		<p class="text-center text-sm text-zinc-500">
 			Link expired?

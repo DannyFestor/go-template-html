@@ -1,0 +1,41 @@
+package component
+
+type ModalProps struct {
+	ID           string
+	Title        string
+	TriggerLabel string
+	TriggerKind  ButtonKind
+}
+
+templ Modal(m ModalProps) {
+	<div x-data="disclosure">
+		<button
+			type="button"
+			x-on:click="toggle()"
+			x-bind:aria-expanded="open"
+			aria-haspopup="dialog"
+			aria-controls={ m.ID }
+			class={ ButtonClass(m.TriggerKind) }
+		>
+			{ m.TriggerLabel }
+		</button>
+		<div
+			x-show="open"
+			x-cloak
+			x-on:click.self="close()"
+			x-on:keydown.escape.window="close()"
+			class="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4"
+		>
+			<div
+				id={ m.ID }
+				role="dialog"
+				aria-modal="true"
+				aria-labelledby={ m.ID + "-title" }
+				class="flex w-full max-w-md flex-col gap-4 rounded-lg bg-white p-6 shadow-xl dark:bg-zinc-900"
+			>
+				<h2 id={ m.ID + "-title" } class="text-lg font-semibold">{ m.Title }</h2>
+				{ children... }
+			</div>
+		</div>
+	</div>
+}

@@ -30,7 +30,7 @@ templ Page(appName string, form Form) {
 				Autocomplete: "email",
 				Error:        form.Errors["email"],
 			})
-			@component.Button(component.ButtonProps{Label: "Email password reset link", Type: "submit", FullWidth: true})
+			@component.Button(component.ButtonProps{Label: "Email password reset link", Kind: component.ButtonPrimary, Type: "submit", FullWidth: true})
 		</form>
 		<p class="text-center text-sm text-zinc-500">
 			Or, return to

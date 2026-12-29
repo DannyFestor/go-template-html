@@ -112,6 +112,20 @@ func (s *UserStore) Update(ctx context.Context, user domain.User) error {
 	return nil
 }
 
+func (s *UserStore) Delete(ctx context.Context, userID domain.UserID) error {
+	id, err := parseUserID(userID)
+	if err != nil {
+		return err
+	}
+
+	err = s.pool.queries(ctx).DeleteUser(ctx, id)
+	if err != nil {
+		return fmt.Errorf("delete the user %s: %w", userID, err)
+	}
+
+	return nil
+}
+
 func (s *UserStore) MarkEmailVerified(ctx context.Context, userID domain.UserID, at time.Time) error {
 	id, err := parseUserID(userID)
 	if err != nil {

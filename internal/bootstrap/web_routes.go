@@ -69,6 +69,8 @@ func mountSettings(mux *http.ServeMux, routes webRoutes) {
 
 	mux.Handle("GET "+route.SettingsProfile, routes.auth.requireUser(responder.Handle(routes.auth.profile.Show)))
 	mux.Handle("POST "+route.SettingsProfile, routes.auth.requireUser(responder.Handle(routes.auth.profile.Update)))
+	mux.Handle("POST "+route.SettingsDeleteAccount,
+		routes.auth.requirePasswordConfirmation(responder.Handle(routes.auth.deleteAccount.Serve)))
 	mux.Handle("GET "+route.SettingsAppearance, routes.auth.requireUser(responder.Handle(routes.appearance.Show)))
 	mux.Handle("POST "+route.SettingsAppearance, routes.auth.requireUser(responder.Handle(routes.appearance.Update)))
 }
