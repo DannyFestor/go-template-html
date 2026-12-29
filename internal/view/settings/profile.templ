@@ -53,7 +53,7 @@ templ deleteAccount() {
 			<p class="mt-1 text-sm text-zinc-500">Delete your account and all of its data.</p>
 		</div>
 		@component.DangerPanel() {
-			<p>Once your account is deleted, all of its data is permanently deleted.</p>
+			<p>Deleting your account is permanent.</p>
 			<div>
 				@component.Modal(component.ModalProps{
 					ID:           "delete-account",
@@ -62,7 +62,7 @@ templ deleteAccount() {
 					TriggerKind:  component.ButtonDanger,
 				}) {
 					<p class="text-sm">
-						Once your account is deleted, all of its data is permanently deleted. This cannot be undone.
+						All of your account's data will be deleted. This cannot be undone. You may be asked to confirm your password first.
 					</p>
 					<form
 						method="post"
