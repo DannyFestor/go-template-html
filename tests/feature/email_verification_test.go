@@ -54,12 +54,18 @@ func (a *app) resendVerification(t *testing.T) response {
 func (a *app) verificationMailsToAda(t *testing.T) []domain.MailMessage {
 	t.Helper()
 
+	return a.verificationMailsTo(t, adaEmail)
+}
+
+func (a *app) verificationMailsTo(t *testing.T, email string) []domain.MailMessage {
+	t.Helper()
+
 	a.RunQueuedJobs(t)
 
 	var verifications []domain.MailMessage
 
 	for _, sent := range a.Outbox.Sent() {
-		if sent.To == adaEmail && sent.Subject == verificationSubject {
+		if sent.To == email && sent.Subject == verificationSubject {
 			verifications = append(verifications, sent)
 		}
 	}
@@ -70,8 +76,14 @@ func (a *app) verificationMailsToAda(t *testing.T) []domain.MailMessage {
 func (a *app) adasVerificationLink(t *testing.T) *url.URL {
 	t.Helper()
 
-	mails := a.verificationMailsToAda(t)
-	require.NotEmpty(t, mails, "no verification mail was sent")
+	return a.latestVerificationLinkTo(t, adaEmail)
+}
+
+func (a *app) latestVerificationLinkTo(t *testing.T, email string) *url.URL {
+	t.Helper()
+
+	mails := a.verificationMailsTo(t, email)
+	require.NotEmpty(t, mails, "no verification mail was sent to %s", email)
 	latest := mails[len(mails)-1]
 
 	html, err := goquery.NewDocumentFromReader(strings.NewReader(latest.HTML))

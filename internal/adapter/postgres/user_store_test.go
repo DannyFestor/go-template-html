@@ -172,6 +172,53 @@ func TestMarkEmailVerifiedStampsTheFirstVerificationOnly(t *testing.T) {
 	assert.WithinDuration(t, firstVerification, found.EmailVerifiedAt, 0)
 }
 
+func TestUpdateStoresTheNameEmailAndVerification(t *testing.T) {
+	t.Parallel()
+
+	verifiedAt := time.Date(2026, 10, 21, 9, 0, 0, 0, time.UTC)
+	store := newUserStore(openTestDatabase(t))
+	created, err := store.Create(t.Context(), ada("ada@example.com"))
+	require.NoError(t, err)
+	require.NoError(t, store.MarkEmailVerified(t.Context(), created.ID, verifiedAt))
+	verified, _, err := store.Find(t.Context(), created.ID)
+	require.NoError(t, err)
+
+	renamed := verified
+	renamed.Name = "Ada King"
+	require.NoError(t, store.Update(t.Context(), renamed))
+
+	found, _, err := store.Find(t.Context(), created.ID)
+	require.NoError(t, err)
+	assert.Equal(t, "Ada King", found.Name)
+	assert.WithinDuration(t, verifiedAt, found.EmailVerifiedAt, 0)
+
+	moved := found
+	moved.Email = "ada@new.example.com"
+	moved.EmailVerifiedAt = time.Time{}
+	require.NoError(t, store.Update(t.Context(), moved))
+
+	found, _, err = store.Find(t.Context(), created.ID)
+	require.NoError(t, err)
+	assert.Equal(t, "ada@new.example.com", found.Email)
+	assert.False(t, found.Verified())
+	assert.Equal(t, created.PasswordHash, found.PasswordHash)
+}
+
+func TestUpdateRefusesAnEmailAnotherUserHasTakenInAnyCase(t *testing.T) {
+	t.Parallel()
+
+	store := newUserStore(openTestDatabase(t))
+	_, err := store.Create(t.Context(), ada("grace@example.com"))
+	require.NoError(t, err)
+	created, err := store.Create(t.Context(), ada("ada@example.com"))
+	require.NoError(t, err)
+
+	created.Email = "GRACE@example.com"
+	err = store.Update(t.Context(), created)
+
+	require.ErrorIs(t, err, domain.ErrEmailTaken)
+}
+
 func ada(email string) domain.NewUser {
 	return domain.NewUser{Name: "Ada Lovelace", Email: email, PasswordHash: storedHash, EmailVerified: false}
 }
