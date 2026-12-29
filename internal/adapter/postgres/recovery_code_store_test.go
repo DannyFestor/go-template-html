@@ -38,7 +38,7 @@ func TestAnUnknownRecoveryCodeCannotBeUsed(t *testing.T) {
 
 	fixture := newRecoveryCodeFixture(t)
 
-	assert.False(t, fixture.consume(t, fixture.user, recoverycode.NewSet()[0]))
+	assert.False(t, fixture.consume(t, fixture.user, recoverycode.Generator{}.NewSet()[0]))
 }
 
 func TestARecoveryCodeOfAnotherUserCannotBeUsed(t *testing.T) {
@@ -65,7 +65,7 @@ func TestDeleteAllRemovesEveryRecoveryCodeOfTheUserOnly(t *testing.T) {
 
 	fixture := newRecoveryCodeFixture(t)
 	other := createUser(t, fixture.pool)
-	otherCodes := recoverycode.NewSet()
+	otherCodes := recoverycode.Generator{}.NewSet()
 	require.NoError(t, fixture.store.Add(t.Context(), other, otherCodes))
 
 	require.NoError(t, fixture.store.DeleteAll(t.Context(), fixture.user))
@@ -113,7 +113,7 @@ func newRecoveryCodeFixture(t *testing.T) *recoveryCodeFixture {
 		pool:  pool,
 		store: newRecoveryCodeStore(t, pool),
 		user:  createUser(t, pool),
-		codes: recoverycode.NewSet(),
+		codes: recoverycode.Generator{}.NewSet(),
 	}
 
 	require.NoError(t, fixture.store.Add(t.Context(), fixture.user, fixture.codes))
