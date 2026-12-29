@@ -1,0 +1,67 @@
+package twofactorchallenge
+
+import (
+	"github.com/DannyFestor/go-template-html/internal/route"
+	"github.com/DannyFestor/go-template-html/internal/view/component"
+)
+
+type Form struct {
+	Recovery bool
+	Errors   map[string]string
+	Alert    string
+}
+
+templ Page(appName string, form Form) {
+	@component.AuthSplit(appName, "Two-factor authentication", description(form.Recovery)) {
+		<form
+			method="post"
+			action={ templ.SafeURL(route.TwoFactorChallenge) }
+			hx-boost="false"
+			novalidate
+			class="flex flex-col gap-4"
+		>
+			@component.Alert(form.Alert)
+			if form.Recovery {
+				@component.Field(component.FieldProps{
+					Label:        "Recovery code",
+					Name:         "recovery_code",
+					Type:         "text",
+					Value:        "",
+					Placeholder:  "XXXXXXXXXX-XXXXXXXXXX",
+					Autocomplete: "off",
+					Error:        form.Errors["recovery_code"],
+				})
+			} else {
+				@component.Field(component.FieldProps{
+					Label:        "Code",
+					Name:         "code",
+					Type:         "text",
+					Value:        "",
+					Placeholder:  "123456",
+					Autocomplete: "one-time-code",
+					Error:        form.Errors["code"],
+				})
+			}
+			@component.Button(component.ButtonProps{Label: "Log in", Type: "submit", FullWidth: true})
+		</form>
+		<p class="text-center text-sm text-zinc-500">
+			if form.Recovery {
+				<a href={ templ.SafeURL(route.TwoFactorChallenge) } class="text-zinc-900 underline dark:text-white">
+					Use an authenticator code
+				</a>
+			} else {
+				<a href={ templ.SafeURL(route.TwoFactorChallenge + "?" + route.TwoFactorChallengeRecoveryKey + "=1") } class="text-zinc-900 underline dark:text-white">
+					Use a recovery code
+				</a>
+			}
+		</p>
+	}
+}
+
+func description(recovery bool) string {
+	if recovery {
+		return "Enter one of your recovery codes to confirm access to your account."
+	}
+
+	return "Enter the code from your authenticator app to confirm access to your account."
+}

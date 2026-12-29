@@ -10,6 +10,7 @@ const (
 	ForgotPassword     = "/forgot-password"
 	ResetPassword      = "/reset-password"
 	Register           = "/register"
+	TwoFactorChallenge = "/two-factor-challenge"
 	Logout             = "/logout"
 	ConfirmPassword    = "/confirm-password"
 	VerifyEmail        = "/verify-email"
@@ -31,4 +32,7 @@ const (
 	SettingsTwoFactorRecoveryCodes = SettingsTwoFactor + "/recovery-codes"
 )
 
-const ResetPasswordTokenParam = "token"
+const (
+	ResetPasswordTokenParam       = "token"
+	TwoFactorChallengeRecoveryKey = "recovery"
+)

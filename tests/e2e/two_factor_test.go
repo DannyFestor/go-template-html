@@ -14,6 +14,50 @@ import (
 	"github.com/DannyFestor/go-template-html/internal/testsupport/testtotp"
 )
 
+func TestAUserSignsInWithTwoFactorAuthenticationUsingAnAuthenticatorCode(t *testing.T) {
+	t.Parallel()
+
+	running := startApp(t)
+	ada := running.createAda(t)
+	secret := domain.TwoFactorSecret("12345678901234567890")
+	require.NoError(t, running.TwoFactorSecrets.Save(t.Context(), ada.ID, secret))
+	page := running.open(t, route.Login)
+
+	require.NoError(t, page.Locator("#email").Fill(ada.Email))
+	require.NoError(t, page.Locator("#password").Fill(factory.Password))
+	page.clickTo(t, `form button[type="submit"]`, route.TwoFactorChallenge)
+
+	require.NoError(t, page.Locator("#code").Fill(testtotp.CodeNow(secret)))
+	page.clickTo(t, `form button[type="submit"]`, route.Dashboard)
+
+	require.NoError(t, expect.Locator(page.Locator("#user-menu-name")).ToHaveText(ada.Name))
+	assert.Empty(t, page.errors.list())
+}
+
+func TestAUserSignsInWithTwoFactorAuthenticationUsingARecoveryCode(t *testing.T) {
+	t.Parallel()
+
+	running := startApp(t)
+	ada := running.createAda(t)
+	secret := domain.TwoFactorSecret("12345678901234567890")
+	recoveryCode := domain.RecoveryCode("AAAAAAAAAA-BBBBBBBBBB")
+
+	require.NoError(t, running.TwoFactorSecrets.Save(t.Context(), ada.ID, secret))
+	require.NoError(t, running.RecoveryCodes.Add(t.Context(), ada.ID, []domain.RecoveryCode{recoveryCode}))
+	page := running.open(t, route.Login)
+
+	require.NoError(t, page.Locator("#email").Fill(ada.Email))
+	require.NoError(t, page.Locator("#password").Fill(factory.Password))
+	page.clickTo(t, `form button[type="submit"]`, route.TwoFactorChallenge)
+
+	page.clickTo(t, `main a[href$="?recovery=1"]`, route.TwoFactorChallenge+"?recovery=1")
+	require.NoError(t, page.Locator("#recovery_code").Fill(string(recoveryCode)))
+	page.clickTo(t, `form button[type="submit"]`, route.Dashboard)
+
+	require.NoError(t, expect.Locator(page.Locator("#user-menu-name")).ToHaveText(ada.Name))
+	assert.Empty(t, page.errors.list())
+}
+
 func TestAUserEnablesTwoFactorAuthenticationAndRevealsTheRecoveryCodes(t *testing.T) {
 	t.Parallel()
 

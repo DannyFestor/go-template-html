@@ -34,18 +34,7 @@ func newWebMux(routes webRoutes) *http.ServeMux {
 	mux.Handle("GET "+route.Assets, routes.assets)
 	mux.Handle("GET "+route.Realtime, responder.Handle(routes.realtime.Serve))
 	mux.Handle("GET "+route.Home+"{$}", responder.Handle(homehandler.NewShow(responder).Serve))
-	mux.Handle("GET "+route.Register, routes.auth.requireGuest(responder.Handle(routes.auth.register.Show)))
-	mux.Handle("POST "+route.Register, routes.auth.requireGuest(responder.Handle(routes.auth.register.Store)))
-	mux.Handle("GET "+route.Login, routes.auth.requireGuest(responder.Handle(routes.auth.login.Show)))
-	mux.Handle("POST "+route.Login, routes.auth.requireGuest(responder.Handle(routes.auth.login.Store)))
-	mux.Handle("GET "+route.ForgotPassword,
-		routes.auth.requireGuest(responder.Handle(routes.auth.forgotPassword.Show)))
-	mux.Handle("POST "+route.ForgotPassword,
-		routes.auth.requireGuest(responder.Handle(routes.auth.forgotPassword.Store)))
-	mux.Handle("GET "+route.ResetPassword,
-		middleware.NoReferrer(routes.auth.requireGuest(responder.Handle(routes.auth.resetPassword.Show))))
-	mux.Handle("POST "+route.ResetPassword,
-		routes.auth.requireGuest(responder.Handle(routes.auth.resetPassword.Store)))
+	mountGuest(mux, routes)
 	mux.Handle("POST "+route.Logout, routes.auth.requireUser(responder.Handle(routes.auth.logout.Serve)))
 	mux.Handle("GET "+route.ConfirmPassword,
 		routes.auth.requireUser(responder.Handle(routes.auth.confirmPassword.Show)))
@@ -62,6 +51,23 @@ func newWebMux(routes webRoutes) *http.ServeMux {
 	mountSettings(mux, routes)
 
 	return mux
+}
+
+func mountGuest(mux *http.ServeMux, routes webRoutes) {
+	responder := routes.responder
+	guest := routes.auth.requireGuest
+
+	mux.Handle("GET "+route.Register, guest(responder.Handle(routes.auth.register.Show)))
+	mux.Handle("POST "+route.Register, guest(responder.Handle(routes.auth.register.Store)))
+	mux.Handle("GET "+route.Login, guest(responder.Handle(routes.auth.login.Show)))
+	mux.Handle("POST "+route.Login, guest(responder.Handle(routes.auth.login.Store)))
+	mux.Handle("GET "+route.TwoFactorChallenge, guest(responder.Handle(routes.auth.twoFactorChallenge.Show)))
+	mux.Handle("POST "+route.TwoFactorChallenge, guest(responder.Handle(routes.auth.twoFactorChallenge.Store)))
+	mux.Handle("GET "+route.ForgotPassword, guest(responder.Handle(routes.auth.forgotPassword.Show)))
+	mux.Handle("POST "+route.ForgotPassword, guest(responder.Handle(routes.auth.forgotPassword.Store)))
+	mux.Handle("GET "+route.ResetPassword,
+		middleware.NoReferrer(guest(responder.Handle(routes.auth.resetPassword.Show))))
+	mux.Handle("POST "+route.ResetPassword, guest(responder.Handle(routes.auth.resetPassword.Store)))
 }
 
 func mountSettings(mux *http.ServeMux, routes webRoutes) {

@@ -104,6 +104,10 @@ _Avoid_: Secret key, manual entry code
 The sealed form of a secret that is not yet confirmed. The setup form carries it in a hidden field, so nothing is stored until a valid code from the authenticator app confirms it and two-factor authentication takes effect.
 _Avoid_: Pending secret
 
+**Pending login**:
+The state of a user who gave the correct password but has two-factor authentication enabled, so they are not signed in until they give a valid code or recovery code. It lives in their session and ends 5 minutes after the password step.
+_Avoid_: Half-login, partial session
+
 **Password confirmation**:
 A re-entry of the current password required before a sensitive action, valid for a limited time.
 _Avoid_: Sudo mode, re-authentication

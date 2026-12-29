@@ -8,5 +8,6 @@ const (
 	FieldRemember             = "remember"
 	FieldTheme                = "theme"
 	FieldCode                 = "code"
+	FieldRecoveryCode         = "recovery_code"
 	FieldToken                = "token"
 )
