@@ -75,29 +75,10 @@ func (c *ChallengeTwoFactor) challenge(ctx context.Context, in ChallengeTwoFacto
 		return ChallengeTwoFactorOut{}, ErrTwoFactorNotEnabled
 	}
 
-	token, err := c.rememberIfAsked(ctx, user, in.Remember)
+	token, err := rememberIfAsked(ctx, c.remember, user.ID, in.Remember)
 	if err != nil {
 		return ChallengeTwoFactorOut{}, err
 	}
 
 	return ChallengeTwoFactorOut{User: user, RememberToken: token}, nil
-}
-
-func (c *ChallengeTwoFactor) rememberIfAsked(
-	ctx context.Context,
-	user domain.User,
-	asked bool,
-) (domain.RememberToken, error) {
-	var none domain.RememberToken
-
-	if !asked {
-		return none, nil
-	}
-
-	remembered, err := c.remember.Run(ctx, RememberDeviceIn{UserID: user.ID})
-	if err != nil {
-		return none, fmt.Errorf("remember the device: %w", err)
-	}
-
-	return remembered.Token, nil
 }

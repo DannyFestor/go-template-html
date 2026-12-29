@@ -105,8 +105,12 @@ The sealed form of a secret that is not yet confirmed. The setup form carries it
 _Avoid_: Pending secret
 
 **Pending login**:
-The state of a user who gave the correct password but has two-factor authentication enabled, so they are not signed in until they give a valid code or recovery code. It lives in their session and ends 5 minutes after the password step.
+The state of a user who gave the correct password but has two-factor authentication enabled, so they are not signed in until they pass the two-factor challenge. It lives in their session and ends a configured time after the password step, 5 minutes by default.
 _Avoid_: Half-login, partial session
+
+**Two-factor challenge**:
+The sign-in step that asks a user with a pending login for a code from their authenticator app or for a recovery code, and signs them in when it is valid.
+_Avoid_: Second step, verification
 
 **Password confirmation**:
 A re-entry of the current password required before a sensitive action, valid for a limited time.

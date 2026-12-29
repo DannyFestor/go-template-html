@@ -79,27 +79,12 @@ func (l *Login) logIn(ctx context.Context, in LoginIn) (LoginOut, error) {
 		return LoginOut{User: user, RememberToken: notYetRemembered, TwoFactorRequired: true}, nil
 	}
 
-	token, err := l.rememberIfAsked(ctx, user, in.Remember)
+	token, err := rememberIfAsked(ctx, l.remember, user.ID, in.Remember)
 	if err != nil {
 		return LoginOut{}, err
 	}
 
 	return LoginOut{User: user, RememberToken: token, TwoFactorRequired: false}, nil
-}
-
-func (l *Login) rememberIfAsked(ctx context.Context, user domain.User, asked bool) (domain.RememberToken, error) {
-	var none domain.RememberToken
-
-	if !asked {
-		return none, nil
-	}
-
-	remembered, err := l.remember.Run(ctx, RememberDeviceIn{UserID: user.ID})
-	if err != nil {
-		return none, fmt.Errorf("remember the device: %w", err)
-	}
-
-	return remembered.Token, nil
 }
 
 func (l *Login) authenticate(ctx context.Context, in LoginIn) (domain.User, error) {

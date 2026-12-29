@@ -83,6 +83,7 @@ func (h *TwoFactorChallenge) Store(w http.ResponseWriter, r *http.Request) error
 
 	pending, found := h.sessions.PendingLogin(r.Context())
 	if !found {
+		h.sessions.ClearPendingLogin(r.Context())
 		h.responder.RedirectWithStatus(w, r, route.Login, loginExpiredMessage)
 
 		return nil
