@@ -10,6 +10,7 @@ import (
 	"github.com/DannyFestor/go-template-html/internal/adapter/valkey"
 	"github.com/DannyFestor/go-template-html/internal/adapter/verificationlink"
 	authhandler "github.com/DannyFestor/go-template-html/internal/handler/auth"
+	settingshandler "github.com/DannyFestor/go-template-html/internal/handler/settings"
 	"github.com/DannyFestor/go-template-html/internal/middleware"
 	"github.com/DannyFestor/go-template-html/internal/web"
 )
@@ -32,6 +33,7 @@ type authRoutes struct {
 	verifyEmail                 *authhandler.VerifyEmail
 	forgotPassword              *authhandler.ForgotPassword
 	resetPassword               *authhandler.ResetPassword
+	passwordSettings            *settingshandler.Password
 	requireUser                 wrapper
 	requireVerified             wrapper
 	requireSignedLink           wrapper
@@ -70,6 +72,7 @@ func (a *WebApp) newAuthRoutes(config Config) (authRoutes, error) {
 		verifyEmail:        a.newVerifyEmail(config, services),
 		forgotPassword:     a.newForgotPassword(config, services),
 		resetPassword:      a.newResetPassword(config, services),
+		passwordSettings:   a.newPasswordSettings(config, services),
 		requireUser:        requireUser,
 		requireVerified:    chain(requireUser, services.authenticator.RequireVerified),
 		requireSignedLink: chain(
