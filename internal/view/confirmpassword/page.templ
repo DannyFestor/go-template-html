@@ -29,7 +29,7 @@ templ Page(appName string, form Form) {
 				Autocomplete: "current-password",
 				Error:        form.Errors["password"],
 			})
-			@component.Button(component.ButtonProps{Label: "Confirm", Type: "submit", FullWidth: true})
+			@component.Button(component.ButtonProps{Label: "Confirm", Kind: component.ButtonPrimary, Type: "submit", FullWidth: true})
 		</form>
 	}
 }

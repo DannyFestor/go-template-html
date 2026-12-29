@@ -39,8 +39,44 @@ templ Profile(form ProfileForm) {
 				Error:        form.Errors["email"],
 			})
 			<div>
-				@component.Button(component.ButtonProps{Label: "Save", Type: "submit", FullWidth: false})
+				@component.Button(component.ButtonProps{Label: "Save", Kind: component.ButtonPrimary, Type: "submit", FullWidth: false})
 			</div>
 		</form>
+		@deleteAccount()
 	}
+}
+
+templ deleteAccount() {
+	<div class="mt-10 flex flex-col gap-4">
+		<div>
+			<h2 class="text-base font-semibold">Delete account</h2>
+			<p class="mt-1 text-sm text-zinc-500">Delete your account and all of its data.</p>
+		</div>
+		@component.DangerPanel() {
+			<p>Once your account is deleted, all of its data is permanently deleted.</p>
+			<div>
+				@component.Modal(component.ModalProps{
+					ID:           "delete-account",
+					Title:        "Delete your account?",
+					TriggerLabel: "Delete account",
+					TriggerKind:  component.ButtonDanger,
+				}) {
+					<p class="text-sm">
+						Once your account is deleted, all of its data is permanently deleted. This cannot be undone.
+					</p>
+					<form
+						method="post"
+						action={ templ.SafeURL(route.SettingsDeleteAccount) }
+						hx-boost="false"
+						class="flex justify-end gap-2"
+					>
+						<button type="button" x-on:click="close()" class={ component.ButtonClass(component.ButtonGhost) }>
+							Cancel
+						</button>
+						@component.Button(component.ButtonProps{Label: "Delete account", Kind: component.ButtonDanger, Type: "submit", FullWidth: false})
+					</form>
+				}
+			</div>
+		}
+	</div>
 }

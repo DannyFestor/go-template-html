@@ -34,6 +34,7 @@ type authRoutes struct {
 	forgotPassword              *authhandler.ForgotPassword
 	resetPassword               *authhandler.ResetPassword
 	profile                     *settingshandler.Profile
+	deleteAccount               *settingshandler.DeleteAccount
 	requireUser                 wrapper
 	requireVerified             wrapper
 	requireSignedLink           wrapper
@@ -73,6 +74,7 @@ func (a *WebApp) newAuthRoutes(config Config) (authRoutes, error) {
 		forgotPassword:     a.newForgotPassword(config, services),
 		resetPassword:      a.newResetPassword(config, services),
 		profile:            a.newProfile(services),
+		deleteAccount:      a.newDeleteAccount(services),
 		requireUser:        requireUser,
 		requireVerified:    chain(requireUser, services.authenticator.RequireVerified),
 		requireSignedLink: chain(
@@ -169,6 +171,10 @@ func (a *WebApp) newProfile(services authServices) *settingshandler.Profile {
 		a.Responder,
 		auth.NewUpdateProfile(postgres.NewTransactor(a.pool), a.Users, services.sendVerification),
 	)
+}
+
+func (a *WebApp) newDeleteAccount(services authServices) *settingshandler.DeleteAccount {
+	return settingshandler.NewDeleteAccount(a.Responder, auth.NewDeleteAccount(a.Users), services.sessions)
 }
 
 func (a *WebApp) newSessions(

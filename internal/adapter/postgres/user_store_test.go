@@ -11,6 +11,7 @@ import (
 
 	"github.com/DannyFestor/go-template-html/internal/adapter/postgres"
 	"github.com/DannyFestor/go-template-html/internal/adapter/recoverycode"
+	"github.com/DannyFestor/go-template-html/internal/adapter/remembertoken"
 	"github.com/DannyFestor/go-template-html/internal/adapter/totp"
 	"github.com/DannyFestor/go-template-html/internal/domain"
 )
@@ -217,6 +218,39 @@ func TestUpdateRefusesAnEmailAnotherUserHasTakenInAnyCase(t *testing.T) {
 	err = store.Update(t.Context(), created)
 
 	require.ErrorIs(t, err, domain.ErrEmailTaken)
+}
+
+func TestDeleteRemovesOnlyThatUserAndItsRememberTokens(t *testing.T) {
+	t.Parallel()
+
+	pool := openTestDatabase(t)
+	store := newUserStore(pool)
+	tokens := postgres.NewRememberTokenStore(pool, replayWindow)
+	leaving, staying := createUser(t, pool), createUser(t, pool)
+	leavingToken, stayingToken := remembertoken.Generator{}.New(), remembertoken.Generator{}.New()
+	require.NoError(t, tokens.Issue(t.Context(), leaving, leavingToken, noon().Add(time.Hour)))
+	require.NoError(t, tokens.Issue(t.Context(), staying, stayingToken, noon().Add(time.Hour)))
+
+	require.NoError(t, store.Delete(t.Context(), leaving))
+
+	_, found, err := store.Find(t.Context(), leaving)
+	require.NoError(t, err)
+	assert.False(t, found, "deleted user")
+	_, found, err = store.Find(t.Context(), staying)
+	require.NoError(t, err)
+	assert.True(t, found, "other user")
+	_, consumed, err := tokens.Consume(t.Context(), leavingToken, noon())
+	require.NoError(t, err)
+	assert.False(t, consumed, "deleted user's remember token")
+	_, consumed, err = tokens.Consume(t.Context(), stayingToken, noon())
+	require.NoError(t, err)
+	assert.True(t, consumed, "other user's remember token")
+}
+
+func TestDeleteOfAnUnknownUserSucceeds(t *testing.T) {
+	t.Parallel()
+
+	require.NoError(t, newUserStore(openTestDatabase(t)).Delete(t.Context(), newUserID()))
 }
 
 func ada(email string) domain.NewUser {

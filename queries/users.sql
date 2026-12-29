@@ -60,6 +60,11 @@ SET
 WHERE
   id = @id;
 
+-- name: DeleteUser :exec
+DELETE FROM users
+WHERE
+  id = @id;
+
 -- name: MarkUserEmailVerified :exec
 UPDATE users
 SET
