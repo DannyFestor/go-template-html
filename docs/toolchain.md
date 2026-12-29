@@ -50,7 +50,7 @@ Every tool the repo uses: its version, its role and the pitfalls to know about. 
 - `.env` is included if it exists but not exported, so recipes see the same overrides as Compose and the app.
 - Composite targets only call other targets, and each leaf target runs one command.
 - The Go targets work in the module `GO_MODULE` names, relative to the checkout (`.` by default), and read `FILES` relative to it. `tools/agenthook` is a module of its own, so `lint-agenthook` and `test-agenthook` run `lint` and `test-go` with `GO_MODULE=tools/agenthook`.
-- `make upgrade` is the composite of the `Upgrade` group: `vp-upgrade`, `tools-upgrade` (air, lefthook and sqlc in `tools/tools.mod`), `generate` and `check`, in that order. Make runs prerequisites in the order listed only without `-j`, so run it without `-j`. What it leaves alone is listed in [upgrading.md](upgrading.md#everything-at-once).
+- `make upgrade` bumps what has a target for it and checks the result. [upgrading.md](upgrading.md#everything-at-once) lists its steps and what it leaves alone.
 - Make 3.81 has no `.ONESHELL` and no `--output-sync`.
 - Make 3.81 reads an escaped colon in a prerequisite (`a\:b`) literally, backslash included, so it never matches the target. Target names use hyphens instead of colons.
 

@@ -3,6 +3,7 @@ package hooks_test
 import (
 	"encoding/json"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -139,26 +140,26 @@ func TestEveryPinnedToolHasASectionInTheUpgradingGuide(t *testing.T) {
 
 	guide := readRepoFile(t, upgradingGuide)
 
-	for _, pin := range pinnedByFile(t) {
-		if !strings.Contains(guide, pin) {
-			t.Errorf("%s is pinned but %s never names it", pin, upgradingGuide)
-		}
+	requireNamed(t, guide, "pinned in tools/", pinnedToolFiles(t))
+	requireNamed(t, guide, "required in go.mod", directGoRequirements(t))
+	requireNamed(t, guide, "in package.json", npmPackages(t))
+}
+
+func requireNamed(t *testing.T, guide, where string, names []string) {
+	t.Helper()
+
+	if len(names) == 0 {
+		t.Fatalf("found nothing %s, so the check would pass without checking", where)
 	}
 
-	for _, module := range directGoRequirements(t) {
-		if !strings.Contains(guide, module) {
-			t.Errorf("%s is required in go.mod but %s never names it", module, upgradingGuide)
-		}
-	}
-
-	for _, pkg := range npmPackages(t) {
-		if !strings.Contains(guide, pkg) {
-			t.Errorf("%s is in package.json but %s never names it", pkg, upgradingGuide)
+	for _, name := range names {
+		if !strings.Contains(guide, name) {
+			t.Errorf("%s is %s but %s never names it", name, where, upgradingGuide)
 		}
 	}
 }
 
-func pinnedByFile(t *testing.T) []string {
+func pinnedToolFiles(t *testing.T) []string {
 	t.Helper()
 
 	return append(repoFilesMatching(t, "tools/*.version"), repoFilesMatching(t, "tools/*.mod")...)
@@ -192,15 +193,5 @@ func npmPackages(t *testing.T) []string {
 		t.Fatalf("parse package.json: %v", err)
 	}
 
-	packages := make([]string, 0, len(manifest.Dependencies)+len(manifest.DevDependencies))
-
-	for name := range manifest.Dependencies {
-		packages = append(packages, name)
-	}
-
-	for name := range manifest.DevDependencies {
-		packages = append(packages, name)
-	}
-
-	return packages
+	return slices.AppendSeq(slices.Collect(maps.Keys(manifest.Dependencies)), maps.Keys(manifest.DevDependencies))
 }

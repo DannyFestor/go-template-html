@@ -29,7 +29,7 @@ Both paths are logged at `debug`. The worker has no health endpoint: it relies o
 
 `make image` builds the image for the host platform, tagged `<IMAGE_NAME>:<VERSION>` and `<IMAGE_NAME>:latest`. `IMAGE_NAME` is the slug that [`make rename`](../README.md#after-cloning) wrote into the Makefile, and `VERSION` defaults to `git describe --always --dirty`. `web` and `worker` log the version at startup. Nothing is pushed, so add your own publish step.
 
-For more than one architecture, call buildx yourself. The Dockerfile refuses to build without `VERSION`, because `.git` is not in its build context:
+For more than one architecture, call buildx yourself. The Dockerfile does not pin its build stage to the build host, so each architecture's build stage runs on its own platform, which is emulated, and slow, on a host of another architecture. The Dockerfile refuses to build without `VERSION`, because `.git` is not in its build context:
 
 ```sh
 docker buildx build --platform linux/amd64,linux/arm64 \
@@ -100,7 +100,7 @@ The one key that every encryption, signature and digest in the app is derived fr
 
 ## Migrations
 
-Run `/app/migrate up` once per release, as a release command or an init container, and let it finish before the new web and worker processes start. goose holds a Postgres session lock while it applies migrations, so two runs at once cannot apply one twice. Every process reads the same `DB_` settings, so give `migrate` the ones the others have.
+Run `/app/migrate up` once per release, as a release command or an init container, and let it finish before the new web and worker processes start. goose holds a Postgres session-level advisory lock while it applies migrations, so two runs at once cannot apply one twice. Every process reads the same `DB_` settings, so give `migrate` the ones the others have.
 
 - Migrations only go forward and have no down section ([ADR-0005](adr/0005-forward-only-goose-migrations-with-sum-file.md)). The migrations are embedded in the binary together with `migrations.sum`, which `migrate` checks before it connects.
 - The release that is still running keeps serving while the migration runs, and the new one starts after it. Write each migration to stay compatible with both, by expanding and contracting: add a column or table in one release, move the code over in the next, and drop the old one in a third.
@@ -126,7 +126,7 @@ ignore_startup_parameters = statement_timeout,idle_in_transaction_session_timeou
 
 Two consequences follow:
 
-- An ignored parameter never reaches Postgres, so the timeouts are no longer applied. Set them on the role instead, with `ALTER ROLE <DB_USER> SET statement_timeout = '10s'`.
+- An ignored parameter never reaches Postgres, so the timeouts are no longer applied. If `web` connects as a role of its own, set them on it with `ALTER ROLE <role> SET statement_timeout = '10s'`. The worker and `migrate` run without a `statement_timeout` on purpose, so never set it on a role they share.
 - Every connection also sends `search_path` for `DB_SCHEMA`. PgBouncer 1.26 and later track it by default. An older one rejects it, so it needs `search_path` in the list as well, and then `DB_SCHEMA` no longer takes effect: use `public` or set the role's `search_path`.
 
 ## Shutdown

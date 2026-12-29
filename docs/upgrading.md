@@ -1,13 +1,13 @@
 # Upgrading
 
-One section per pinned item: where it is pinned, how to bump it and what to run afterwards.
+How to bump what the repo pins. `make upgrade` bumps some of it at once. Every pinned item has a section of its own: where it is pinned, how to bump it and what to run afterwards.
 
 ## Everything at once
 
 `make upgrade` bumps what has a Make target for it and checks the result. It runs `make vp-upgrade`, `make tools-upgrade`, `make generate` and `make check` in that order, so run it without `-j`.
 
 - `make vp-upgrade` bumps [Vite+](#vite).
-- `make tools-upgrade` moves [air](#air), [lefthook](#lefthook) and [sqlc](#sqlc) to their latest releases in `tools/tools.mod`. It pulls in newer versions of their dependencies as well.
+- `make tools-upgrade` moves [air](#air), [lefthook](#lefthook) and [sqlc](#sqlc) to their latest releases in `tools/tools.mod`. Their dependencies move only as far as the new versions require.
 - `make generate` rewrites the generated code, which a new sqlc changes.
 - `make check` formats, lints, checks the architecture and runs the tests that need no Docker.
 

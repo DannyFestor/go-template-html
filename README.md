@@ -6,6 +6,7 @@ A starting point for server-rendered Go web apps, with the parts every one of th
 
 - Go, Docker and git, on macOS or Linux. Windows works through WSL2 only.
 - GNU Make 3.81 or newer. macOS ships 3.81.
+- `curl`, which downloads the pinned binaries, and `openssl`, which generates the app key. Both are on macOS and most Linux distributions.
 - Nothing else. Any Go from 1.21 on reads the `toolchain` line of `go.mod` and downloads the exact version, and `make setup` fetches the pinned frontend toolchain, Node included, into the checkout.
 - `jq` for `make test`, whose tooling tests fake the `gh` CLI with it, and `gh` for `make github-setup`.
 
@@ -49,7 +50,7 @@ This is a GitHub template repository. Create your repository from it, clone it, 
 
 1. **Rename it.** `make rename MODULE=github.com/acme/shop NAME="Shop"` replaces the template's module path, its slug, the slug's database form and its display name in every tracked file. `NAME` defaults to the slug's words capitalised, and the slug is the last segment of `MODULE`. It edits the working tree only, and refuses to run a second time.
 2. **Set up.** `make setup` downloads the dependencies and installs the git hooks.
-3. **Protect `main`.** `make github-setup` applies the ruleset and the merge settings with `gh`, which needs admin rights on the repository. The ruleset requires a pull request and the six checks `lint`, `generate`, `test`, `vuln`, `image` and `pr-title`, and allows only squash merges.
+3. **Protect `main`.** `make github-setup` applies the ruleset and the merge settings with `gh`, which needs admin rights on the repository. What it sets is described in [docs/toolchain.md](docs/toolchain.md#github-settings).
 4. **Commit the result.**
 
 What is left to do by hand:
