@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"time"
+
+	"github.com/DannyFestor/go-template-html/internal/domain"
 )
 
 var errNoSession = errors.New("no session in the request context, LoadAndSaveSession must wrap the handler")
@@ -60,6 +62,25 @@ func (Session) ConfirmPassword(ctx context.Context, at time.Time) {
 
 func (Session) PasswordConfirmedAt(ctx context.Context) time.Time {
 	return currentSessionData(ctx).PasswordConfirmedAt
+}
+
+func (Session) BeginPendingLogin(ctx context.Context, userID domain.UserID, remember bool, at time.Time) {
+	mustSessionState(ctx).beginPendingLogin(string(userID), remember, at)
+}
+
+func (Session) PendingLogin(ctx context.Context) (PendingLogin, bool) {
+	data := currentSessionData(ctx)
+	pending := PendingLogin{
+		UserID:    domain.UserID(data.PendingUserID),
+		Remember:  data.PendingRemember,
+		StartedAt: data.PendingStartedAt,
+	}
+
+	return pending, data.PendingUserID != ""
+}
+
+func (Session) ClearPendingLogin(ctx context.Context) {
+	mustSessionState(ctx).clearPendingLogin()
 }
 
 func currentSessionData(ctx context.Context) sessionData {

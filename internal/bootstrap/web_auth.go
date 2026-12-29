@@ -26,6 +26,7 @@ type authRoutes struct {
 	authenticator               *middleware.Authenticator
 	register                    *authhandler.Register
 	login                       *authhandler.Login
+	twoFactorChallenge          *authhandler.TwoFactorChallenge
 	logout                      *authhandler.Logout
 	confirmPassword             *authhandler.ConfirmPassword
 	verificationNotice          *authhandler.VerificationNotice
@@ -64,6 +65,7 @@ func (a *WebApp) newAuthRoutes(config Config) (authRoutes, error) {
 		authenticator:      services.authenticator,
 		register:           a.newRegister(config, services),
 		login:              a.newLogin(config, services),
+		twoFactorChallenge: a.newTwoFactorChallenge(config, services),
 		logout:             authhandler.NewLogout(a.Responder, services.sessions),
 		confirmPassword:    a.newConfirmPassword(config, services),
 		verificationNotice: a.newVerificationNotice(config, services),
@@ -94,7 +96,8 @@ func (a *WebApp) newAuthServices(config Config) (authServices, error) {
 		return none, err
 	}
 
-	authenticator := middleware.NewAuthenticator(a.Users, credentials, a.Responder)
+	pending := middleware.NewPendingLogins(clock.System{}, config.Session.TwoFactorChallengeTimeout)
+	authenticator := middleware.NewAuthenticator(a.Users, credentials, a.Responder, pending)
 	rememberDevice := a.newRememberDevice(config)
 	links := newVerificationLinks(config, signedURLKey)
 
@@ -124,7 +127,7 @@ func (a *WebApp) newLogin(config Config, services authServices) *authhandler.Log
 	return authhandler.NewLogin(
 		config.App.Name,
 		a.Responder,
-		auth.NewLogin(a.Users, a.Passwords, services.rememberDevice),
+		auth.NewLogin(a.Users, a.Passwords, services.rememberDevice, a.TwoFactorSecrets),
 		services.sessions,
 		web.NewRateLimit(services.limiter, webLimit(loginLimitName, config.RateLimits.Login)),
 	)

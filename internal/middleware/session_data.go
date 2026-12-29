@@ -8,6 +8,9 @@ type sessionData struct {
 	Flash                 string    `json:"flash,omitzero"`
 	IntendedURL           string    `json:"intendedUrl,omitzero"`
 	PasswordConfirmedAt   time.Time `json:"passwordConfirmedAt,omitzero"`
+	PendingUserID         string    `json:"pendingUserId,omitzero"`
+	PendingRemember       bool      `json:"pendingRemember,omitzero"`
+	PendingStartedAt      time.Time `json:"pendingStartedAt,omitzero"`
 	ExpiresAt             time.Time `json:"expiresAt"`
 }
 

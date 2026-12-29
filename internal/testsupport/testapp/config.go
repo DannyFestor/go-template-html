@@ -14,16 +14,18 @@ import (
 )
 
 const (
-	MaxBodyBytes            = 1 << 20
-	RateLimitAttempts       = 5
-	maxConnsPerServer       = 4
-	jobConcurrency          = 1
-	statementTimeout        = 5 * time.Second
-	sessionLifetime         = time.Hour
-	rememberLifetime        = 24 * time.Hour
-	argon2MinimumKiBPerLane = 8
-	appKeyBytes             = 32
-	smtpSubmissionPort      = 587
+	MaxBodyBytes      = 1 << 20
+	RateLimitAttempts = 5
+	maxConnsPerServer = 4
+	jobConcurrency    = 1
+	statementTimeout  = 5 * time.Second
+	sessionLifetime   = time.Hour
+	rememberLifetime  = 24 * time.Hour
+
+	twoFactorChallengeTimeout = 5 * time.Minute
+	argon2MinimumKiBPerLane   = 8
+	appKeyBytes               = 32
+	smtpSubmissionPort        = 587
 )
 
 func Config(name string, database testdb.Database, valkey testvalkey.Instance) bootstrap.Config {
@@ -53,6 +55,7 @@ func Config(name string, database testdb.Database, valkey testvalkey.Instance) b
 			AbsoluteLifetime:            sessionLifetime,
 			RememberLifetime:            rememberLifetime,
 			PasswordConfirmationTimeout: sessionLifetime,
+			TwoFactorChallengeTimeout:   twoFactorChallengeTimeout,
 		},
 		PasswordHashing: cheapestPasswordHashing(),
 		SignedURL:       bootstrap.SignedURL{TTL: time.Hour, EmailVerificationTTL: time.Hour},
@@ -78,6 +81,7 @@ func rateLimits() bootstrap.RateLimits {
 		ResetPassword:        perMinute(RateLimitAttempts),
 		VerificationResend:   perMinute(RateLimitAttempts),
 		VerificationLink:     perMinute(RateLimitAttempts),
+		TwoFactorChallenge:   perMinute(RateLimitAttempts),
 	}
 }
 

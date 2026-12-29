@@ -8,6 +8,7 @@ import (
 
 	"github.com/DannyFestor/go-template-html/internal/action/auth"
 	"github.com/DannyFestor/go-template-html/internal/domain"
+	"github.com/DannyFestor/go-template-html/internal/middleware"
 	"github.com/DannyFestor/go-template-html/internal/web"
 )
 
@@ -70,6 +71,18 @@ func (s *Sessions) SignOut(w http.ResponseWriter, r *http.Request) error {
 
 func (s *Sessions) Intended(ctx context.Context) string {
 	return s.authenticator.Intended(ctx)
+}
+
+func (s *Sessions) BeginPendingLogin(ctx context.Context, user domain.User, remember bool) {
+	s.authenticator.BeginPendingLogin(ctx, user, remember)
+}
+
+func (s *Sessions) PendingLogin(ctx context.Context) (middleware.PendingLogin, bool) {
+	return s.authenticator.PendingLogin(ctx)
+}
+
+func (s *Sessions) ClearPendingLogin(ctx context.Context) {
+	s.authenticator.ClearPendingLogin(ctx)
 }
 
 func (s *Sessions) RestoreRemembered(next http.Handler) http.Handler {

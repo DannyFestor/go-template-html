@@ -11,6 +11,7 @@ import (
 	"github.com/DannyFestor/go-template-html/internal/domain"
 	"github.com/DannyFestor/go-template-html/internal/middleware"
 	"github.com/DannyFestor/go-template-html/internal/request"
+	"github.com/DannyFestor/go-template-html/internal/route"
 	"github.com/DannyFestor/go-template-html/internal/view/layout"
 	"github.com/DannyFestor/go-template-html/internal/view/login"
 	"github.com/DannyFestor/go-template-html/internal/web"
@@ -25,6 +26,7 @@ type loginAction interface {
 type sessionStarter interface {
 	SignIn(w http.ResponseWriter, r *http.Request, user domain.User, token domain.RememberToken)
 	Intended(ctx context.Context) string
+	BeginPendingLogin(ctx context.Context, user domain.User, remember bool)
 }
 
 type clearableRateLimit interface {
@@ -93,6 +95,13 @@ func (h *Login) logIn(w http.ResponseWriter, r *http.Request, attempt request.Lo
 	err = h.limit.Clear(r.Context(), loginLimitKey(r.Context(), attempt))
 	if err != nil {
 		return fmt.Errorf("clear the login attempts: %w", err)
+	}
+
+	if loggedIn.TwoFactorRequired {
+		h.sessions.BeginPendingLogin(r.Context(), loggedIn.User, attempt.Remember)
+		h.responder.Redirect(w, r, route.TwoFactorChallenge)
+
+		return nil
 	}
 
 	h.sessions.SignIn(w, r, loggedIn.User, loggedIn.RememberToken)

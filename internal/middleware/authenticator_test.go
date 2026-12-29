@@ -62,11 +62,14 @@ func newAuthApp() *authApp {
 	users := &fakeUsers{users: map[domain.UserID]domain.User{userID: ada()}, err: nil}
 	responder := &spyResponder{rendered: nil, redirects: nil}
 
+	sessions := newSessionApp()
+	pending := middleware.NewPendingLogins(sessions.clock, pendingLoginTimeout)
+
 	return &authApp{
-		sessionApp:    newSessionApp(),
+		sessionApp:    sessions,
 		users:         users,
 		responder:     responder,
-		authenticator: middleware.NewAuthenticator(users, labelledFingerprints{}, responder),
+		authenticator: middleware.NewAuthenticator(users, labelledFingerprints{}, responder, pending),
 	}
 }
 

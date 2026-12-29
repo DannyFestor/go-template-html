@@ -46,8 +46,30 @@ func sessionStateFrom(ctx context.Context) (*sessionState, bool) {
 func (s *sessionState) signIn(userID, credentialFingerprint string) {
 	s.data.UserID = userID
 	s.data.CredentialFingerprint = credentialFingerprint
+	s.forgetPendingLogin()
 	s.renew = true
 	s.changed = true
+}
+
+func (s *sessionState) beginPendingLogin(userID string, remember bool, at time.Time) {
+	s.data.PendingUserID = userID
+	s.data.PendingRemember = remember
+	s.data.PendingStartedAt = at
+	s.renew = true
+	s.changed = true
+}
+
+func (s *sessionState) clearPendingLogin() {
+	s.forgetPendingLogin()
+	s.changed = true
+}
+
+func (s *sessionState) forgetPendingLogin() {
+	var none time.Time
+
+	s.data.PendingUserID = ""
+	s.data.PendingRemember = false
+	s.data.PendingStartedAt = none
 }
 
 func (s *sessionState) confirmPassword(at time.Time) {

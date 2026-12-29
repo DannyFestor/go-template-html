@@ -31,18 +31,37 @@ type Authenticator struct {
 	users       userFinder
 	credentials credentialFingerprints
 	responder   authResponder
+	pending     *PendingLogins
 	session     Session
 	intended    intendedURL
 }
 
-func NewAuthenticator(users userFinder, credentials credentialFingerprints, responder authResponder) *Authenticator {
+func NewAuthenticator(
+	users userFinder,
+	credentials credentialFingerprints,
+	responder authResponder,
+	pending *PendingLogins,
+) *Authenticator {
 	return &Authenticator{
 		users:       users,
 		credentials: credentials,
 		responder:   responder,
+		pending:     pending,
 		session:     Session{},
 		intended:    intendedURL{session: Session{}},
 	}
+}
+
+func (a *Authenticator) BeginPendingLogin(ctx context.Context, user domain.User, remember bool) {
+	a.pending.Begin(ctx, user.ID, remember)
+}
+
+func (a *Authenticator) PendingLogin(ctx context.Context) (PendingLogin, bool) {
+	return a.pending.Current(ctx)
+}
+
+func (a *Authenticator) ClearPendingLogin(ctx context.Context) {
+	a.pending.Clear(ctx)
 }
 
 func (a *Authenticator) SignIn(ctx context.Context, user domain.User) {

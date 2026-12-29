@@ -23,6 +23,7 @@ type loginDoubles struct {
 	users     *auth.MockCredentialStore
 	passwords *auth.MockPasswordChecker
 	remember  *auth.MockDeviceRememberer
+	secrets   *auth.MockTwoFactorSecretFinder
 }
 
 func newLoginDoubles(t *testing.T) loginDoubles {
@@ -35,14 +36,25 @@ func newLoginDoubles(t *testing.T) loginDoubles {
 		users:     auth.NewMockCredentialStore(gomock.NewController(t)),
 		passwords: passwords,
 		remember:  auth.NewMockDeviceRememberer(gomock.NewController(t)),
+		secrets:   auth.NewMockTwoFactorSecretFinder(gomock.NewController(t)),
 	}
 }
 
 func (d loginDoubles) login() *auth.Login {
-	return auth.NewLogin(d.users, d.passwords, d.remember)
+	return auth.NewLogin(d.users, d.passwords, d.remember, d.secrets)
 }
 
 func (d loginDoubles) adaLogsIn() {
+	d.adaGivesTheRightPassword()
+	d.secrets.EXPECT().Find(gomock.Any(), storedAda().ID).Return(nil, false, nil)
+}
+
+func (d loginDoubles) adaHasTwoFactorEnabled() {
+	d.adaGivesTheRightPassword()
+	d.secrets.EXPECT().Find(gomock.Any(), storedAda().ID).Return(domain.TwoFactorSecret("secret"), true, nil)
+}
+
+func (d loginDoubles) adaGivesTheRightPassword() {
 	d.users.EXPECT().FindByEmail(gomock.Any(), gomock.Any()).Return(storedAda(), true, nil)
 	d.passwords.EXPECT().Verify(rightSecret, string(storedHash)).Return(true, nil)
 	d.passwords.EXPECT().NeedsRehash(string(storedHash)).Return(false)
@@ -91,7 +103,37 @@ func TestLoginRemembersTheDeviceWhenAsked(t *testing.T) {
 	loggedIn, err := doubles.login().Run(t.Context(), remembered)
 
 	require.NoError(t, err)
-	assert.Equal(t, auth.LoginOut{User: storedAda(), RememberToken: issuedToken()}, loggedIn)
+	assert.Equal(t, auth.LoginOut{User: storedAda(), RememberToken: issuedToken(), TwoFactorRequired: false}, loggedIn)
+}
+
+func TestLoginAsksForTheSecondFactorOfAUserWhoEnabledIt(t *testing.T) {
+	t.Parallel()
+
+	doubles := newLoginDoubles(t)
+	doubles.adaHasTwoFactorEnabled()
+
+	loggedIn, err := doubles.login().Run(t.Context(), credentials(rightSecret))
+
+	require.NoError(t, err)
+	assert.Equal(t, storedAda(), loggedIn.User)
+	assert.True(t, loggedIn.TwoFactorRequired)
+	assert.Zero(t, loggedIn.RememberToken)
+}
+
+func TestLoginRemembersNoDeviceUntilTheSecondFactorIsGiven(t *testing.T) {
+	t.Parallel()
+
+	doubles := newLoginDoubles(t)
+	doubles.adaHasTwoFactorEnabled()
+
+	remembered := credentials(rightSecret)
+	remembered.Remember = true
+
+	loggedIn, err := doubles.login().Run(t.Context(), remembered)
+
+	require.NoError(t, err)
+	assert.True(t, loggedIn.TwoFactorRequired)
+	assert.Zero(t, loggedIn.RememberToken)
 }
 
 func TestLoginRefusesAWrongPassword(t *testing.T) {
@@ -129,6 +171,7 @@ func TestLoginRehashesAPasswordHashedWithOutdatedParameters(t *testing.T) {
 	doubles.passwords.EXPECT().NeedsRehash(string(storedHash)).Return(true)
 	doubles.passwords.EXPECT().Hash(rightSecret).Return(rehashed)
 	doubles.users.EXPECT().UpdatePasswordHash(gomock.Any(), storedAda().ID, domain.PasswordHash(rehashed)).Return(nil)
+	doubles.secrets.EXPECT().Find(gomock.Any(), storedAda().ID).Return(nil, false, nil)
 
 	loggedIn, err := doubles.login().Run(t.Context(), credentials(rightSecret))
 

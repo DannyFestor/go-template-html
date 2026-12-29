@@ -99,6 +99,7 @@ func TestLoadConfigAppliesDefaults(t *testing.T) {
 			AbsoluteLifetime:            24 * time.Hour,
 			RememberLifetime:            30 * 24 * time.Hour,
 			PasswordConfirmationTimeout: 3 * time.Hour,
+			TwoFactorChallengeTimeout:   5 * time.Minute,
 		},
 		PasswordHashing: bootstrap.PasswordHashing{MemoryKiB: 19 * 1024, Iterations: 2, Parallelism: 1},
 		SignedURL:       bootstrap.SignedURL{TTL: 2 * time.Hour, EmailVerificationTTL: time.Hour},
@@ -112,6 +113,7 @@ func TestLoadConfigAppliesDefaults(t *testing.T) {
 			ForgotPassword:       bootstrap.RateLimit{MaxAttempts: 5, Window: time.Minute},
 			ForgotPasswordEmail:  bootstrap.RateLimit{MaxAttempts: 1, Window: time.Minute},
 			ResetPassword:        bootstrap.RateLimit{MaxAttempts: 5, Window: time.Minute},
+			TwoFactorChallenge:   bootstrap.RateLimit{MaxAttempts: 5, Window: time.Minute},
 		},
 		Log: bootstrap.Log{Level: slog.LevelInfo},
 	}, config)
