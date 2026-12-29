@@ -112,6 +112,7 @@ func TestLoadConfigAppliesDefaults(t *testing.T) {
 			ForgotPassword:       bootstrap.RateLimit{MaxAttempts: 5, Window: time.Minute},
 			ForgotPasswordEmail:  bootstrap.RateLimit{MaxAttempts: 1, Window: time.Minute},
 			ResetPassword:        bootstrap.RateLimit{MaxAttempts: 5, Window: time.Minute},
+			PasswordUpdate:       bootstrap.RateLimit{MaxAttempts: 5, Window: time.Minute},
 		},
 		Log: bootstrap.Log{Level: slog.LevelInfo},
 	}, config)

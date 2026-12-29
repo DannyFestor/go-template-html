@@ -76,6 +76,7 @@ func rateLimits() bootstrap.RateLimits {
 		ForgotPassword:       perMinute(RateLimitAttempts),
 		ForgotPasswordEmail:  perMinute(1),
 		ResetPassword:        perMinute(RateLimitAttempts),
+		PasswordUpdate:       perMinute(RateLimitAttempts),
 		VerificationResend:   perMinute(RateLimitAttempts),
 		VerificationLink:     perMinute(RateLimitAttempts),
 	}

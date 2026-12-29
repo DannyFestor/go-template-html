@@ -51,9 +51,10 @@ func TestChangePasswordStoresTheHashOfTheNewPasswordAndForgetsTheRememberedDevic
 		doubles.devices.EXPECT().ForgetDevicesOf(gomock.Any(), storedAda().ID),
 	)
 
-	_, err := doubles.changePassword(t).Run(t.Context(), adasNewPassword())
+	out, err := doubles.changePassword(t).Run(t.Context(), adasNewPassword())
 
 	require.NoError(t, err)
+	require.Equal(t, newHash, out.PasswordHash)
 }
 
 func TestChangePasswordFailsWhenTheHashCannotBeStored(t *testing.T) {

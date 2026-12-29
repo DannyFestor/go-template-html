@@ -65,7 +65,7 @@ func TestResetPasswordFailsWhenThePasswordCannotBeChanged(t *testing.T) {
 
 	doubles := newResetPasswordDoubles(t)
 	doubles.tokens.EXPECT().Consume(gomock.Any(), gomock.Any(), gomock.Any()).Return(storedAda().ID, true, nil)
-	doubles.password.EXPECT().Run(gomock.Any(), gomock.Any()).Return(auth.ChangePasswordOut{}, errStore)
+	doubles.password.EXPECT().Run(gomock.Any(), gomock.Any()).Return(auth.ChangePasswordOut{PasswordHash: ""}, errStore)
 
 	_, err := doubles.resetPassword(t).Run(t.Context(), resetWith(resetToken))
 

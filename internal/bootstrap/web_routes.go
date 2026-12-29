@@ -58,8 +58,18 @@ func newWebMux(routes webRoutes) *http.ServeMux {
 		routes.auth.requireSignedLink(responder.Handle(routes.auth.verifyEmail.Serve)))
 	mux.Handle("GET "+route.Dashboard,
 		routes.auth.requireVerified(responder.Handle(dashboardhandler.NewShow(responder).Serve)))
-	mux.Handle("GET "+route.SettingsAppearance, routes.auth.requireUser(responder.Handle(routes.appearance.Show)))
-	mux.Handle("POST "+route.SettingsAppearance, routes.auth.requireUser(responder.Handle(routes.appearance.Update)))
+	mountSettings(mux, routes)
 
 	return mux
+}
+
+func mountSettings(mux *http.ServeMux, routes webRoutes) {
+	responder := routes.responder
+
+	mux.Handle("GET "+route.SettingsPassword,
+		routes.auth.requireUser(responder.Handle(routes.auth.passwordSettings.Show)))
+	mux.Handle("POST "+route.SettingsPassword,
+		routes.auth.requireUser(responder.Handle(routes.auth.passwordSettings.Update)))
+	mux.Handle("GET "+route.SettingsAppearance, routes.auth.requireUser(responder.Handle(routes.appearance.Show)))
+	mux.Handle("POST "+route.SettingsAppearance, routes.auth.requireUser(responder.Handle(routes.appearance.Update)))
 }
