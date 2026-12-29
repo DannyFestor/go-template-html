@@ -51,6 +51,15 @@ SET
 WHERE
   id = @id;
 
+-- name: UpdateUserProfile :exec
+UPDATE users
+SET
+  name = @name,
+  email = @email,
+  email_verified_at = sqlc.narg(email_verified_at)::timestamptz
+WHERE
+  id = @id;
+
 -- name: MarkUserEmailVerified :exec
 UPDATE users
 SET

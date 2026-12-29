@@ -146,3 +146,30 @@ func (q *Queries) UpdateUserPassword(ctx context.Context, arg UpdateUserPassword
 	_, err := q.db.Exec(ctx, updateUserPassword, arg.Password, arg.ID)
 	return err
 }
+
+const updateUserProfile = `-- name: UpdateUserProfile :exec
+UPDATE users
+SET
+  name = $1,
+  email = $2,
+  email_verified_at = $3::timestamptz
+WHERE
+  id = $4
+`
+
+type UpdateUserProfileParams struct {
+	Name            string
+	Email           string
+	EmailVerifiedAt *time.Time
+	ID              uuid.UUID
+}
+
+func (q *Queries) UpdateUserProfile(ctx context.Context, arg UpdateUserProfileParams) error {
+	_, err := q.db.Exec(ctx, updateUserProfile,
+		arg.Name,
+		arg.Email,
+		arg.EmailVerifiedAt,
+		arg.ID,
+	)
+	return err
+}

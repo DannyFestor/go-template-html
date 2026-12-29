@@ -17,8 +17,6 @@ import (
 	"github.com/DannyFestor/go-template-html/internal/web"
 )
 
-const emailTakenMessage = "This email address is already registered."
-
 type registrar interface {
 	Run(ctx context.Context, in auth.RegisterIn) (auth.RegisterOut, error)
 }
@@ -79,7 +77,7 @@ func (h *Register) registerAndSignIn(w http.ResponseWriter, r *http.Request, reg
 		Password: registration.Password,
 	})
 	if errors.Is(err, domain.ErrEmailTaken) {
-		taken := validate.Errors{request.FieldEmail: emailTakenMessage}
+		taken := validate.Errors{request.FieldEmail: request.EmailTakenMessage}
 
 		return h.render(w, r, http.StatusUnprocessableEntity, refilled(registration, taken, ""))
 	}

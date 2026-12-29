@@ -93,6 +93,25 @@ func (s *UserStore) UpdatePasswordHash(ctx context.Context, userID domain.UserID
 	return nil
 }
 
+func (s *UserStore) Update(ctx context.Context, user domain.User) error {
+	id, err := parseUserID(user.ID)
+	if err != nil {
+		return err
+	}
+
+	err = s.pool.queries(ctx).UpdateUserProfile(ctx, sqlcgen.UpdateUserProfileParams{
+		Name:            user.Name,
+		Email:           user.Email,
+		EmailVerifiedAt: nullableTime(user.EmailVerifiedAt),
+		ID:              id,
+	})
+	if err != nil {
+		return fmt.Errorf("update the profile of user %s: %w", user.ID, asEmailTaken(err))
+	}
+
+	return nil
+}
+
 func (s *UserStore) MarkEmailVerified(ctx context.Context, userID domain.UserID, at time.Time) error {
 	id, err := parseUserID(userID)
 	if err != nil {

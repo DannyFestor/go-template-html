@@ -10,6 +10,7 @@ import (
 	"github.com/DannyFestor/go-template-html/internal/adapter/valkey"
 	"github.com/DannyFestor/go-template-html/internal/adapter/verificationlink"
 	authhandler "github.com/DannyFestor/go-template-html/internal/handler/auth"
+	settingshandler "github.com/DannyFestor/go-template-html/internal/handler/settings"
 	"github.com/DannyFestor/go-template-html/internal/middleware"
 	"github.com/DannyFestor/go-template-html/internal/web"
 )
@@ -32,6 +33,7 @@ type authRoutes struct {
 	verifyEmail                 *authhandler.VerifyEmail
 	forgotPassword              *authhandler.ForgotPassword
 	resetPassword               *authhandler.ResetPassword
+	profile                     *settingshandler.Profile
 	requireUser                 wrapper
 	requireVerified             wrapper
 	requireSignedLink           wrapper
@@ -70,6 +72,7 @@ func (a *WebApp) newAuthRoutes(config Config) (authRoutes, error) {
 		verifyEmail:        a.newVerifyEmail(config, services),
 		forgotPassword:     a.newForgotPassword(config, services),
 		resetPassword:      a.newResetPassword(config, services),
+		profile:            a.newProfile(services),
 		requireUser:        requireUser,
 		requireVerified:    chain(requireUser, services.authenticator.RequireVerified),
 		requireSignedLink: chain(
@@ -158,6 +161,13 @@ func (a *WebApp) newVerifyEmail(config Config, services authServices) *authhandl
 		auth.NewVerifyEmail(services.links, a.Users, clock.System{}),
 		services.authenticator,
 		web.NewRateLimit(services.limiter, webLimit(verificationLinkLimitName, config.RateLimits.VerificationLink)),
+	)
+}
+
+func (a *WebApp) newProfile(services authServices) *settingshandler.Profile {
+	return settingshandler.NewProfile(
+		a.Responder,
+		auth.NewUpdateProfile(postgres.NewTransactor(a.pool), a.Users, services.sendVerification),
 	)
 }
 
