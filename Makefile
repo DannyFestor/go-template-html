@@ -551,6 +551,14 @@ image: ## Build the production image for the host platform, tagged IMAGE_NAME:VE
 
 ##@ Upgrade
 
+# Run without -j: Make 3.81 would start generate and check before the bumps they verify are done.
+.PHONY: upgrade
+upgrade: vp-upgrade tools-upgrade generate check ## Bump Vite+, air, lefthook and sqlc to their latest releases, regenerate and run make check
+
+.PHONY: tools-upgrade
+tools-upgrade: ## Bump air, lefthook and sqlc in tools/tools.mod to their latest releases
+	go get -modfile=tools/tools.mod -tool github.com/air-verse/air@latest github.com/evilmartians/lefthook/v2@latest github.com/sqlc-dev/sqlc/cmd/sqlc@latest
+
 .PHONY: vp-upgrade
 vp-upgrade: vp-pin-latest vite-plus-pin vp-migrate ## Bump bin/vp, vite-plus and its vite override to the latest release
 

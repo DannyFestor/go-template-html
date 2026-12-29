@@ -1,6 +1,17 @@
 # Upgrading
 
-One section per pinned item: where it is pinned, how to bump it and what to run afterwards.
+How to bump what the repo pins. `make upgrade` bumps some of it at once. Every pinned item has a section of its own: where it is pinned, how to bump it and what to run afterwards.
+
+## Everything at once
+
+`make upgrade` bumps what has a Make target for it and checks the result. It runs `make vp-upgrade`, `make tools-upgrade`, `make generate` and `make check` in that order, so run it without `-j`.
+
+- `make vp-upgrade` bumps [Vite+](#vite).
+- `make tools-upgrade` moves [air](#air), [lefthook](#lefthook) and [sqlc](#sqlc) to their latest releases in `tools/tools.mod`. Their dependencies move only as far as the new versions require.
+- `make generate` rewrites the generated code, which a new sqlc changes.
+- `make check` formats, lints, checks the architecture and runs the tests that need no Docker.
+
+Every other item below is bumped by hand, and each section says what to run afterwards. Go and the two linters move together in one commit, so `make upgrade` leaves them alone. `make check` does not run the integration, feature and e2e tests, so run `make services vite-build test-all` before you commit the result, and read the changelogs of the tools that moved.
 
 ## Go
 
@@ -160,6 +171,30 @@ One section per pinned item: where it is pinned, how to bump it and what to run 
 - **Bump**: `go get golang.org/x/crypto@<version>`.
 - **Afterwards**: read the `argon2` package's history for changed encodings or a new Argon2 version, then run `make test-go`. Hashes already stored must still verify: `TestAHashFromTheReferenceImplementationVerifiesUnderItsOwnParameters` checks one made by the reference implementation.
 
+## caarlos0/env
+
+- **Pinned in**: `github.com/caarlos0/env/v11` in `go.mod` and `go.sum`. Only `internal/bootstrap` imports it, to fill the config structs from their `env` tags.
+- **Bump**: `go get github.com/caarlos0/env/v11@<version>`. A new major version also changes the module path, in the imports, `.go-arch-lint.yml` and `.golangci.yml`.
+- **Afterwards**: read the changelog for changed tag options (`required`, `envDefault`) and for how durations, slices and `UnmarshalText` types are parsed, then run `make test-go`. `internal/bootstrap/load_config_test.go` covers the defaults and the required values.
+
+## godotenv
+
+- **Pinned in**: `github.com/joho/godotenv` in `go.mod` and `go.sum`. Only `internal/bootstrap` imports it, to read `.env` (`LoadConfig`).
+- **Bump**: `go get github.com/joho/godotenv@<version>`.
+- **Afterwards**: read the changelog for changes to quoting, `export` lines, comments and variable expansion, because the `.env.example` of every clone depends on them. Then run `make test-go`.
+
+## testify
+
+- **Pinned in**: `github.com/stretchr/testify` in `go.mod` and `go.sum`. It is test-only: depguard keeps it out of non-test files.
+- **Bump**: `go get github.com/stretchr/testify@<version>`.
+- **Afterwards**: `make services vite-build test-all`, because the unit, integration, feature and e2e tests all import it.
+
+## goquery
+
+- **Pinned in**: `github.com/PuerkitoBio/goquery` in `go.mod` and `go.sum`. It is test-only: the feature tests and the tests of `internal/web` parse the rendered pages with it.
+- **Bump**: `go get github.com/PuerkitoBio/goquery@<version>`. A new major version also changes the module path, in the imports, `.go-arch-lint.yml` and `.golangci.yml`.
+- **Afterwards**: `make test-go vite-build services test-feature`.
+
 ## boombuler/barcode
 
 - **Pinned in**: `github.com/boombuler/barcode` in `go.mod` and `go.sum`. Only `internal/adapter/qrcode` imports it, to draw the two-factor authentication setup QR code ([ADR-0008](adr/0008-stdlib-built-security-primitives-on-hkdf-derived-keys.md)).
@@ -177,6 +212,24 @@ One section per pinned item: where it is pinned, how to bump it and what to run 
 - **Pinned in**: `github.com/klauspost/compress` and `github.com/vearutop/statigz` in `go.mod` and `go.sum`, and `vite-plugin-compression2` in the `devDependencies` of `package.json` and `pnpm-lock.yaml`. Only `internal/adapter/compression` imports gzhttp, and only `internal/asset` imports statigz.
 - **Bump**: `go get github.com/klauspost/compress@<version> github.com/vearutop/statigz@<version>` and `VP_HOME="$PWD/.vite-plus" bin/vp add -D vite-plugin-compression2@<version>`. A new major version of either Go module also changes its path, in the imports, `.go-arch-lint.yml` and `.golangci.yml`.
 - **Afterwards**: read the changelogs for changed gzhttp defaults, such as the minimum size or the zstd level, for how statigz picks an encoding, and for the plugin's default algorithms, levels and file names. Then run `make test vite-build test-feature` and check that `internal/asset/dist/assets/` holds a `.br` and a `.gz` next to each file.
+
+## Tailwind
+
+- **Pinned in**: `tailwindcss` and `@tailwindcss/vite` in the `devDependencies` of `package.json`, and `pnpm-lock.yaml`. The plugin is registered in `vite.config.ts` and `internal/asset/src/app.css` imports `tailwindcss`.
+- **Bump**: `VP_HOME="$PWD/.vite-plus" bin/vp add -D tailwindcss@<version> @tailwindcss/vite@<version>`, both to the same version.
+- **Afterwards**: read the upgrade notes for renamed utilities and changes to automatic source detection, which scans every file git doesn't ignore, `.templ` files included. Then run `make vite-build test-feature` and open the app in the browser.
+
+## TypeScript
+
+- **Pinned in**: `typescript` in the `devDependencies` of `package.json`, and `pnpm-lock.yaml`. `tsconfig.json` holds the compiler options.
+- **Bump**: `VP_HOME="$PWD/.vite-plus" bin/vp add -D typescript@<version>`.
+- **Afterwards**: read the release notes for new strict checks, then run `make typecheck-js`, which runs `tsc` from this package.
+
+## happy-dom
+
+- **Pinned in**: `happy-dom` in the `devDependencies` of `package.json`, and `pnpm-lock.yaml`. `vite.config.ts` selects it as the Vitest environment.
+- **Bump**: `VP_HOME="$PWD/.vite-plus" bin/vp add -D happy-dom@<version>`.
+- **Afterwards**: `make test-js`.
 
 ## sql-formatter
 

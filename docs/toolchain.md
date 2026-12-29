@@ -50,6 +50,7 @@ Every tool the repo uses: its version, its role and the pitfalls to know about. 
 - `.env` is included if it exists but not exported, so recipes see the same overrides as Compose and the app.
 - Composite targets only call other targets, and each leaf target runs one command.
 - The Go targets work in the module `GO_MODULE` names, relative to the checkout (`.` by default), and read `FILES` relative to it. `tools/agenthook` is a module of its own, so `lint-agenthook` and `test-agenthook` run `lint` and `test-go` with `GO_MODULE=tools/agenthook`.
+- `make upgrade` bumps what has a target for it and checks the result. [upgrading.md](upgrading.md#everything-at-once) lists its steps and what it leaves alone.
 - Make 3.81 has no `.ONESHELL` and no `--output-sync`.
 - Make 3.81 reads an escaped colon in a prerequisite (`a\:b`) literally, backslash included, so it never matches the target. Target names use hyphens instead of colons.
 
@@ -577,6 +578,19 @@ Every tool the repo uses: its version, its role and the pitfalls to know about. 
 - The runtime runs as uid 65532 with CA certificates and tzdata, and holds `/app/web`, `/app/worker` and `/app/migrate` with `ENTRYPOINT []` and `CMD ["/app/web"]`, so the platform can override the command, such as with `/app/worker` for the worker process or `/app/migrate up` as a release step, without resetting an entrypoint.
 - There is no `HEALTHCHECK`: distroless has no shell or curl. Orchestrators probe the app's HTTP endpoints instead.
 - `IMAGE_NAME` is the template's slug, not `APP_NAME`, which `.env` would leak into the tag.
+- [production.md](production.md) says how to run the image: the processes and their probes, the configuration, migrations, proxies and shutdown.
+
+## Documentation
+
+| | |
+| --- | --- |
+| Version | Markdown in `README.md` and `docs/`, checked by `tests/hooks/docs_coverage_test.go` |
+| Role | [production.md](production.md) is the operator's guide, [upgrading.md](upgrading.md) the bump manual, and the README the entry point and the "after cloning" steps. The tooling test keeps them complete. It runs under `make test-go` and `make test`, and needs no Docker. |
+
+- The test fails when a Make target with a `##` description is named in neither the README nor `docs/`, as `make <target>` or in backticks.
+- It fails when an `env:"…"` variable that `internal/bootstrap` reads is named in neither.
+- It fails when a file in `tools/*.version` or `tools/*.mod`, a direct requirement of `go.mod` or a package in `package.json` is missing from `upgrading.md`. A new pinned item therefore needs its section there.
+- `make rename` rewrites the template's tokens in the README and the docs like in every tracked file, so a clone's `docs/production.md` shows its own slug and display name.
 
 ## Hooks
 

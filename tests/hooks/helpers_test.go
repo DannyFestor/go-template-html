@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	scriptsDir   = "../../scripts"
+	scriptsDir   = repoRoot + "/scripts"
 	protectedRef = "refs/heads/main"
 )
 
