@@ -7,5 +7,6 @@ const (
 	FieldPasswordConfirmation = "password_confirmation"
 	FieldRemember             = "remember"
 	FieldTheme                = "theme"
+	FieldCode                 = "code"
 	FieldToken                = "token"
 )

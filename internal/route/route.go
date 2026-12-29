@@ -24,4 +24,11 @@ const (
 	SettingsAppearance = Settings + "/appearance"
 )
 
+const (
+	SettingsTwoFactorEnable        = SettingsTwoFactor + "/enable"
+	SettingsTwoFactorConfirm       = SettingsTwoFactor + "/confirm"
+	SettingsTwoFactorDisable       = SettingsTwoFactor + "/disable"
+	SettingsTwoFactorRecoveryCodes = SettingsTwoFactor + "/recovery-codes"
+)
+
 const ResetPasswordTokenParam = "token"

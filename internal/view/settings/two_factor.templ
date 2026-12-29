@@ -1,0 +1,123 @@
+package settings
+
+import (
+	"strconv"
+
+	"github.com/DannyFestor/go-template-html/internal/route"
+	"github.com/DannyFestor/go-template-html/internal/view/component"
+)
+
+type TwoFactorSetup struct {
+	Token    string
+	SetupKey string
+	QRCode   string
+}
+
+type TwoFactor struct {
+	Enabled           bool
+	Setup             *TwoFactorSetup
+	RecoveryCodes     []string
+	RecoveryCodeTotal int
+	Errors            map[string]string
+}
+
+func (t TwoFactor) RecoveryCodesLeft() string {
+	return strconv.Itoa(len(t.RecoveryCodes)) + " of " + strconv.Itoa(t.RecoveryCodeTotal) + " recovery codes remaining"
+}
+
+templ TwoFactorPage(page TwoFactor) {
+	@component.SettingsPage("Two-factor authentication", "Protect your account with a code from your authenticator app") {
+		<div class="flex flex-col gap-6">
+			if page.Enabled {
+				@component.Badge("Enabled", component.BadgeSuccess)
+				@recoveryCodes(page)
+				@postButton(route.SettingsTwoFactorDisable, "Disable two-factor authentication")
+			} else if page.Setup != nil {
+				@component.Badge("Disabled", component.BadgeNeutral)
+				@twoFactorSetup(*page.Setup, page.Errors)
+			} else {
+				@component.Badge("Disabled", component.BadgeNeutral)
+				<p class="text-sm text-zinc-500">
+					When you enable two-factor authentication, you will be asked for a code from your authenticator app each time you sign in.
+				</p>
+				@postButton(route.SettingsTwoFactorEnable, "Enable two-factor authentication")
+			}
+		</div>
+	}
+}
+
+templ twoFactorSetup(setup TwoFactorSetup, errors map[string]string) {
+	<section id="two-factor-setup" class="flex flex-col gap-4">
+		<h2 class="text-base font-semibold">Finish enabling two-factor authentication</h2>
+		<p class="text-sm text-zinc-500">
+			Scan the QR code with your authenticator app, or enter the setup key by hand, then enter the 6-digit code the app shows.
+		</p>
+		<img
+			src={ templ.SafeURL(setup.QRCode) }
+			alt="QR code to scan with your authenticator app"
+			width="224"
+			height="224"
+			class="rounded-md border border-zinc-200 dark:border-zinc-700"
+		/>
+		<p class="text-sm">
+			Setup key:
+			<code data-setup-key class="rounded bg-zinc-100 px-1.5 py-0.5 font-mono dark:bg-zinc-800">{ setup.SetupKey }</code>
+		</p>
+		<form
+			method="post"
+			action={ templ.SafeURL(route.SettingsTwoFactorConfirm) }
+			hx-push-url="false"
+			novalidate
+			class="flex flex-col gap-4"
+		>
+			<input type="hidden" name="token" value={ setup.Token }/>
+			@component.Field(component.FieldProps{
+				Label:        "Code",
+				Name:         "code",
+				Type:         "text",
+				Value:        "",
+				Placeholder:  "123456",
+				Autocomplete: "one-time-code",
+				Error:        errors["code"],
+			})
+			@component.Button(component.ButtonProps{Label: "Confirm", Type: "submit", FullWidth: false})
+		</form>
+	</section>
+}
+
+templ recoveryCodes(page TwoFactor) {
+	<section id="recovery-codes" x-data="disclosure" class="flex flex-col gap-3">
+		<h2 class="text-base font-semibold">Recovery codes</h2>
+		<p class="text-sm text-zinc-500">
+			Each recovery code signs you in once if you lose your authenticator app. Store them in a password manager.
+		</p>
+		<p data-recovery-codes-left class="text-sm">{ page.RecoveryCodesLeft() }</p>
+		<button
+			type="button"
+			x-on:click="toggle()"
+			x-bind:aria-expanded="open"
+			aria-controls="recovery-code-list"
+			class="w-fit rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+		>
+			<span x-show="!open">Show recovery codes</span>
+			<span x-show="open" x-cloak>Hide recovery codes</span>
+		</button>
+		<ul
+			id="recovery-code-list"
+			x-show="open"
+			x-cloak
+			class="grid gap-1 rounded-md bg-zinc-100 p-4 font-mono text-sm dark:bg-zinc-800"
+		>
+			for _, code := range page.RecoveryCodes {
+				<li data-recovery-code>{ code }</li>
+			}
+		</ul>
+		@postButton(route.SettingsTwoFactorRecoveryCodes, "Regenerate recovery codes")
+	</section>
+}
+
+templ postButton(action, label string) {
+	<form method="post" action={ templ.SafeURL(action) } hx-push-url="false">
+		@component.Button(component.ButtonProps{Label: label, Type: "submit", FullWidth: false})
+	</form>
+}

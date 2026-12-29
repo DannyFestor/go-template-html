@@ -96,6 +96,10 @@ _Avoid_: MFA, 2FA (in prose), OTP
 A single-use code that substitutes for a two-factor authentication code when the authenticator app is unavailable.
 _Avoid_: Backup code
 
+**Setup key**:
+The secret of a two-factor authentication setup written as text beside its QR code, for an authenticator app that can't scan it. Two-factor authentication only takes effect once a code from the app confirms the setup.
+_Avoid_: Secret key, manual entry code
+
 **Password confirmation**:
 A re-entry of the current password required before a sensitive action, valid for a limited time.
 _Avoid_: Sudo mode, re-authentication

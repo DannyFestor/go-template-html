@@ -84,6 +84,7 @@ linters:
         - module: github.com/mxschmitt/playwright-go
         - module: github.com/brianvoe/gofakeit/v7
         - module: github.com/coder/websocket
+        - module: github.com/boombuler/barcode
         # Required only by the agent hooks' own module, tools/agenthook.
         - module: mvdan.cc/sh/v3
     importas:
