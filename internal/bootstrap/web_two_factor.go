@@ -60,12 +60,12 @@ func newEncrypter(key AppKey, purpose appkey.Purpose) (*aesgcm.Encrypter, error)
 func (a *WebApp) newTwoFactorRoutes(config Config) (twoFactorRoutes, error) {
 	var none twoFactorRoutes
 
-	secretKey, err := newEncrypter(config.App.Key, appkey.PurposeTOTPSecret)
+	setupKey, err := newEncrypter(config.App.Key, appkey.PurposeTOTPSetup)
 	if err != nil {
 		return none, err
 	}
 
-	tokens := totp.NewSetupTokens(secretKey)
+	tokens := totp.NewSetupTokens(setupKey)
 	transactor := postgres.NewTransactor(a.pool)
 	regenerate := auth.NewRegenerateRecoveryCodes(
 		transactor, a.TwoFactorSecrets, a.RecoveryCodes, recoverycode.Generator{}, a.RecoveryCodes,

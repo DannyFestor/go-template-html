@@ -97,8 +97,12 @@ A single-use code that substitutes for a two-factor authentication code when the
 _Avoid_: Backup code
 
 **Setup key**:
-The secret of a two-factor authentication setup written as text beside its QR code, for an authenticator app that can't scan it. Two-factor authentication only takes effect once a code from the app confirms the setup.
+The secret of a two-factor authentication setup written as text beside its QR code, for an authenticator app that can't scan it.
 _Avoid_: Secret key, manual entry code
+
+**Setup token**:
+The sealed form of a secret that is not yet confirmed. The setup form carries it in a hidden field, so nothing is stored until a valid code from the authenticator app confirms it and two-factor authentication takes effect.
+_Avoid_: Pending secret
 
 **Password confirmation**:
 A re-entry of the current password required before a sensitive action, valid for a limited time.
